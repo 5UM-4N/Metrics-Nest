@@ -1,0 +1,16 @@
+# Kibana settings for the docker stack (mounted over the image's kibana.yml). Docs: docs/guides/security.md
+#
+# Opening Kibana logs you in as elastic, with no login page: the "anonymous" provider signs in with the
+# elastic user's password on your behalf. Elasticsearch itself still needs the password (scripts, Filebeat,
+# curl.exe). It's the only provider: a second one (a login form) makes Kibana show a chooser page instead.
+
+server.host: "0.0.0.0"
+server.shutdownTimeout: "5s"
+monitoring.ui.container.elasticsearch.enabled: true
+
+xpack.security.authc.providers:
+  anonymous.anonymous1:
+    order: 0
+    credentials:
+      username: "elastic"
+      password: "${ELASTIC_PASSWORD}"

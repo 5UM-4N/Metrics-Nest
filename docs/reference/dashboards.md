@@ -34,6 +34,21 @@ Script reviews and validation failures, and Validation rule warnings and failure
 Two dashboards are drafted on the branch `onboarding/phonetic-validator`: **Runs and words** and **LLM,
 dictionaries, and errors**. They're added here when it's onboarded ([Onboarding](../guides/onboarding.md)).
 
+## Useful KQL
+
+Start every query with the app's `service.name`, or it matches every app's events.
+
+```text
+service.name : "Project-Rudra"                                       # one app
+service.name : "Project-Rudra" and event.outcome : "failure"         # its failures
+event.outcome : "failure" and error.code : *                         # failures in every app, by code
+event.action : "run.finish" and not event.outcome : "success"        # runs that didn't succeed
+trace.id : "<tracking id>"                                           # one item's journey, across runs
+app.run_id : "<run id>"                                              # everything one run logged
+```
+
+App-specific queries belong with the app's dashboards above.
+
 ## Across apps
 
 The data view covers every app. In **Discover**, choose **All apps events** and leave out the `service.name`

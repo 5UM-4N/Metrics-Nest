@@ -6,6 +6,29 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- The docker stack now has security on, over plain HTTP: sign in as `elastic` / `changeme`
+  (`ELASTIC_PASSWORD` in `stack/.env`). Kibana connects as `kibana_system` (`KIBANA_PASSWORD`), whose
+  password a new one-shot `passwords` service sets. Filebeat signs in as `elastic`. Every `setup.ps1` and
+  `curl.exe` command in the docs passes the credentials, and `compare.ps1` takes `-User` and `-Password`
+  (ADR-007). Stored events are kept.
+- Kibana opens without a login page: `stack/kibana.yml` signs in as `elastic` through Kibana's anonymous
+  provider. Elasticsearch on 9201 still needs the password.
+
+### Fixed
+
+- `setup.ps1`: the Filebeat and `-Verify` messages named `<APP>_LOG_DIR`; they now name `APP_LOGS_ROOT` and
+  `<RepoName>\Logs`. Its examples now show the docker stack's ports (9201 / 5602), a secured cluster, and a
+  full update. Port comments no longer say RUDRA's old stack is running.
+
+### Docs
+
+- Ported the generic parts of RUDRA's ELK docs: the WSL memory-map limit, seeing events, opening
+  dashboards, a first Lens panel, and everyday commands in Setup; six troubleshooting rows in the Runbook;
+  a new Security guide (local stack security, the `elastic` password, API keys); and cross-app KQL in
+  Dashboards.
+
 ### Migration
 
 - RUDRA's old stack volumes (`youtube-automation-elastic_esdata`, `_filebeatdata`) deleted on 2026-12-07.

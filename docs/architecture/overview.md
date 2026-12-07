@@ -44,7 +44,7 @@ flowchart LR
 ## Deployment
 
 All three services run on one host. The Docker stack binds Elasticsearch to `127.0.0.1:9201` and Kibana to
-`127.0.0.1:5602`, with security off, so it runs beside RUDRA's old stack (9200 / 5601) until the migration. A Filebeat installed as a Windows service can be used instead of the
+`127.0.0.1:5602`, with security on (user and password, no TLS; see ADR-007), so it ran beside RUDRA's old stack (9200 / 5601) until the migration. A Filebeat installed as a Windows service can be used instead of the
 container, against any Elasticsearch, with an API key.
 
 ```mermaid
@@ -121,6 +121,21 @@ flowchart TB
 - **Status:** Accepted
 - **Decision:** `stack/.env` is git-ignored, and only `.env.example` is committed. `setup.ps1` reads
   `ES_API_KEY` from the environment.
+
+### ADR-007: Security on locally, with a known password and no TLS
+
+- **Status:** Accepted (2026-12-07)
+- **Context:** The local stack ran with security off, like RUDRA's old one. Any program on the PC could read
+  or delete the events.
+- **Decision:** Turn security on with the `elastic` user and `ELASTIC_PASSWORD` (default `changeme`), and a
+  one-shot `passwords` service that sets `kibana_system`'s password for Kibana. Keep plain HTTP: the ports
+  are bound to `127.0.0.1`, so nothing leaves the PC.
+- **Consequences:** Every script call and `curl.exe` command passes `-User elastic -Password changeme`.
+  `changeme` is a documented default, not a secret, which ADR-004 allows only because the stack is
+  unreachable from other machines. Set a real password in `stack/.env`, and add TLS, before binding to
+  anything but `127.0.0.1`.
+- **Amended (2026-12-07):** Kibana skips its login page. `stack/kibana.yml` has one provider, anonymous,
+  which signs in as `elastic`; Elasticsearch still needs the password.
 
 ## Risks
 

@@ -42,13 +42,29 @@ class ConfigTests(unittest.TestCase):
         self.assertIn(":/applogs:ro", text("stack", "docker-compose.yml"))
         self.assertIn("APP_LOGS_ROOT=D:\\Work\\App Logs", text("stack", ".env.example"))
 
+    def test_the_stack_has_security_on_with_passwords_from_env(self):
+        compose = text("stack", "docker-compose.yml")
+        self.assertIn("xpack.security.enabled=true", compose)
+        self.assertIn("ELASTIC_PASSWORD=${ELASTIC_PASSWORD:-changeme}", compose)
+        self.assertIn("ELASTICSEARCH_USERNAME=kibana_system", compose)
+        self.assertIn('password: "${ELASTIC_PASSWORD}"', text("stack", "filebeat.docker.yml"))
+        self.assertIn("ELASTIC_PASSWORD=", text("stack", ".env.example"))
+
+    def test_kibana_opens_without_a_login_page(self):
+        compose = text("stack", "docker-compose.yml")
+        self.assertIn("./kibana.yml:/usr/share/kibana/config/kibana.yml:ro", compose)
+        kibana = text("stack", "kibana.yml")
+        self.assertIn("anonymous.anonymous1:", kibana)
+        self.assertIn('password: "${ELASTIC_PASSWORD}"', kibana)
+        self.assertNotIn("basic.", kibana)   # a second provider brings back a chooser page
+
     def test_the_stack_runs_beside_the_old_one_without_touching_it(self):
         compose = text("stack", "docker-compose.yml")
         self.assertIn('"127.0.0.1:${ES_PORT:-9201}:9200"', compose)
         self.assertIn('"127.0.0.1:${KIBANA_PORT:-5602}:5601"', compose)
         self.assertNotIn("youtube-automation-elastic", compose)   # never the old stack's volumes
         self.assertEqual(re.findall(r"container_name: (\S+)", compose),   # nor its container names (yta-*)
-                         ["mn-elasticsearch", "mn-kibana", "mn-filebeat"])
+                         ["mn-elasticsearch", "mn-passwords", "mn-kibana", "mn-filebeat"])
         self.assertIn('"${RUDRA_LEGACY_LOG_DIR:-./legacy-empty}:/legacy/rudra:ro"', compose)
         self.assertEqual([p.name for p in (ROOT / "stack" / "legacy-empty").iterdir()], ["README.txt"])
 

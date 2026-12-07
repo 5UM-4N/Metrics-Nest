@@ -16,6 +16,8 @@
     (-OldService), and Filebeat renames them to its repo name, Project-Rudra (-Service), as they reach the new
     cluster. Sampled events are compared with that rename applied, and without Filebeat's own agent field.
 
+    -User and -Password sign in to both clusters (basic auth); leave them out for a cluster with security off.
+
     Exit code 0 when everything matches, 1 when something differs, 2 when a cluster can't be read.
 
 .EXAMPLE
@@ -38,6 +40,8 @@ param(
     [int]$Samples = 100,
     [double]$DurationTolerance = 0.01,
     [switch]$ShowAll,
+    [string]$User = "",
+    [string]$Password = "",
     [switch]$SkipCertificateCheck
 )
 
@@ -53,6 +57,10 @@ function Search([string]$Url, [string]$Index, [hashtable]$Body, [string]$Name, [
     $json = ($Body | ConvertTo-Json -Depth 30 -Compress).Replace(
         (ConvertTo-Json $ServiceSlot), (ConvertTo-Json $Name))
     $request = @{ Method = "Post"; Uri = "$Url/$Index/$Path"; ContentType = "application/json"; Body = $json }
+    if ($User) {
+        $pair = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes("${User}:${Password}"))
+        $request["Headers"] = @{ Authorization = "Basic $pair" }
+    }
     if ($SkipCertificateCheck) { $request["SkipCertificateCheck"] = $true }
     Invoke-RestMethod @request
 }

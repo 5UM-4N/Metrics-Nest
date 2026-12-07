@@ -44,6 +44,8 @@ processors:
 
 output.elasticsearch:
   hosts: ["http://elasticsearch:9200"]
+  username: "elastic"
+  password: "${ELASTIC_PASSWORD}"
   index: "logs-apps-default"
 
 setup.template.enabled: false

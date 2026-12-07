@@ -81,7 +81,7 @@ within 10 seconds, with no config change and no restart.
    ```powershell
    python -m kibana.build
    python -m unittest discover -s tests -t .
-   .\setup.ps1 -KibanaUrl http://localhost:5602 -App my-app
+   .\setup.ps1 -KibanaUrl http://localhost:5602 -User elastic -Password changeme -App my-app
    ```
 
 4. Run the app, then check with `-Verify`.

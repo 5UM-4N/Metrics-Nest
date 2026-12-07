@@ -21,9 +21,9 @@ stopped; those ports can be taken over at [cleanup](docs/guides/migration.md#5-c
 ```powershell
 Copy-Item stack\.env.example stack\.env
 docker compose -f stack\docker-compose.yml up -d
-.\setup.ps1 -ElasticUrl http://localhost:9201 -KibanaUrl http://localhost:5602
+.\setup.ps1 -ElasticUrl http://localhost:9201 -KibanaUrl http://localhost:5602 -User elastic -Password changeme
 docker compose -f stack\docker-compose.yml --profile shipper up -d
-.\setup.ps1 -ElasticUrl http://localhost:9201 -Verify
+.\setup.ps1 -ElasticUrl http://localhost:9201 -User elastic -Password changeme -Verify
 ```
 
 Then open <http://localhost:5602>, go to **Dashboards**, and search for an app's name. Before switching RUDRA

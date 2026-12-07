@@ -21,7 +21,7 @@ last_updated: 2026-12-07
 3. Load only that app:
 
    ```powershell
-   .\setup.ps1 -KibanaUrl http://localhost:5602 -App rudra
+   .\setup.ps1 -KibanaUrl http://localhost:5602 -User elastic -Password changeme -App rudra
    ```
 
 Rules the tests enforce:
@@ -42,8 +42,8 @@ Rules the tests enforce:
 2. Run the tests, then load and roll over:
 
    ```powershell
-   .\setup.ps1 -ElasticUrl http://localhost:9201
-   Invoke-RestMethod -Method Post http://localhost:9201/logs-apps-default/_rollover
+   .\setup.ps1 -ElasticUrl http://localhost:9201 -User elastic -Password changeme
+   curl.exe -s -u elastic:changeme -X POST http://localhost:9201/logs-apps-default/_rollover
    ```
 
 3. Copy the new template into each app's repo for its logging test.
@@ -51,8 +51,8 @@ Rules the tests enforce:
 To check a template edit against a running Elasticsearch without saving it, simulate it:
 
 ```powershell
-Invoke-RestMethod -Method Post http://localhost:9201/_index_template/_simulate -ContentType application/json `
-    -InFile elasticsearch\index-template.json
+curl.exe -s -u elastic:changeme -X POST http://localhost:9201/_index_template/_simulate `
+    -H "Content-Type: application/json" --data-binary "@elasticsearch\index-template.json"
 ```
 
 ## Tests

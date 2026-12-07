@@ -25,8 +25,10 @@ last_updated: 2026-12-07
 |---|---|---|
 | `ELASTIC_VERSION` | `8.15.3` | Version of all three containers |
 | `ES_HEAP` | `1g` | Elasticsearch heap |
-| `ES_PORT` | `9201` | Elasticsearch's host port (9200 is RUDRA's old stack until the migration) |
-| `KIBANA_PORT` | `5602` | Kibana's host port (5601 is RUDRA's old stack until the migration) |
+| `ELASTIC_PASSWORD` | `changeme` | The `elastic` user's password: scripts, Filebeat, and Kibana's no-login access (`stack/kibana.yml`). Set on the first start only ([Security](../guides/security.md)) |
+| `KIBANA_PASSWORD` | `changeme` | `kibana_system`'s password, Kibana's own connection; set by the one-shot `passwords` service |
+| `ES_PORT` | `9201` | Elasticsearch's host port (9200 was RUDRA's old stack; now free) |
+| `KIBANA_PORT` | `5602` | Kibana's host port (5601 was RUDRA's old stack; now free) |
 | `APP_LOGS_ROOT` | `D:\Work\App Logs` | The root of every app's logs, mounted read-only at `/applogs` |
 | `RUDRA_LEGACY_LOG_DIR` | unset: `stack/legacy-empty` | Migration only: RUDRA's old log folder, mounted at `/legacy/rudra` and replayed ([Migration](../guides/migration.md)) |
 
@@ -74,6 +76,7 @@ cluster can't be read.
 | Switch | Default | Meaning |
 |---|---|---|
 | `-OldUrl`, `-OldIndex` | `http://localhost:9200`, `logs-youtube_automation-*` | The old cluster |
+| `-User`, `-Password` | none | Basic auth for both clusters; the docker stack needs `elastic` / `changeme` |
 | `-NewUrl`, `-NewIndex` | `http://localhost:9201`, `logs-apps-*` | The new cluster |
 | `-OldService` | `youtube-automation` | The app's `service.name` in the old cluster |
 | `-Service` | `Project-Rudra` | The app's `service.name` in the new cluster (renamed at ingest) |

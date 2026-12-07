@@ -14,6 +14,7 @@ Metrics-Nest holds the Elasticsearch, Kibana, and Filebeat setup that every app 
 | [Setup](guides/setup.md) | Start the stack, load the template and dashboards, check events arrive |
 | [Migration](guides/migration.md) | Move RUDRA from its old stack: run side by side, replay, compare, cut over |
 | [Onboarding an app](guides/onboarding.md) | Make a new app's events fit the schema, ship them, and give it dashboards |
+| [Security](guides/security.md) | The local stack's security, changing the `elastic` password, and API keys |
 | [Development](guides/development.md) | Change dashboards or the template, rebuild, and test |
 
 ## Reference

@@ -17,17 +17,32 @@
                               an administrator PowerShell), else the docker container mn-filebeat.
       -Verify                 Count each app's events in the last 24 hours, by service.name, to check they arrive.
 
-.EXAMPLE
-    $env:ES_API_KEY = "<base64 id:key>"
-    .\setup.ps1 -ElasticUrl http://localhost:9201 -KibanaUrl http://localhost:5602
+    The local docker stack (stack\docker-compose.yml) listens on 127.0.0.1:9201 (Elasticsearch) and
+    127.0.0.1:5602 (Kibana), over HTTP with security on: user elastic, password ELASTIC_PASSWORD from
+    stack\.env (default changeme). Use your own URLs and credentials for any other cluster.
 
 .EXAMPLE
-    # The docker stack, then check events arrive.
-    .\setup.ps1 -ElasticUrl http://localhost:9201 -KibanaUrl http://localhost:5602 -Verify
+    # The local docker stack, then check events arrive.
+    .\setup.ps1 -ElasticUrl http://localhost:9201 -KibanaUrl http://localhost:5602 -User elastic -Password changeme -Verify
+
+.EXAMPLE
+    # Another cluster: an API key (also read from $env:ES_API_KEY) instead of a user and password.
+    $env:ES_API_KEY = "<base64 id:key>"
+    .\setup.ps1 -ElasticUrl https://es.example:9200 -KibanaUrl https://kibana.example:5601
+
+.EXAMPLE
+    # Everything after an update of this repo: Elasticsearch, Kibana, the installed Filebeat, then a check.
+    .\setup.ps1 -ElasticUrl http://localhost:9201 -KibanaUrl http://localhost:5602 -User elastic -Password changeme `
+        -FilebeatConfig "C:\Program Files\Filebeat\filebeat.yml" -RestartFilebeat -Verify
+
+.EXAMPLE
+    # The docker stack after an update: its Filebeat config needs no step, so only restart it.
+    .\setup.ps1 -ElasticUrl http://localhost:9201 -KibanaUrl http://localhost:5602 -User elastic -Password changeme `
+        -RestartFilebeat -Verify
 
 .EXAMPLE
     # Only one app's dashboards, after changing them.
-    .\setup.ps1 -KibanaUrl http://localhost:5602 -App rudra
+    .\setup.ps1 -KibanaUrl http://localhost:5602 -User elastic -Password changeme -App rudra
 
 .EXAMPLE
     # An installed Filebeat; -WhatIf shows what would change.
@@ -127,7 +142,7 @@ function Update-FilebeatConfig([string]$Path) {
         if (Test-Path -LiteralPath $Path) { Copy-Item -LiteralPath $Path -Destination "$Path.bak" -Force }
         Copy-Item -LiteralPath $source -Destination $Path -Force
         Write-Host "OK  $Path now has every app's input (the old file is $Path.bak)"
-        Write-Host "    Set each app's <APP>_LOG_DIR, ES_HOSTS, and ES_API_KEY for the Filebeat service"
+        Write-Host "    Set APP_LOGS_ROOT, ES_HOSTS, and ES_API_KEY for the Filebeat service"
     }
 }
 
@@ -168,7 +183,7 @@ function Test-Events {
     }
     $buckets = @($result.aggregations.apps.buckets)
     if (-not $buckets) {
-        Write-Warning "No events in the last 24 hours: check Filebeat is running and each <APP>_LOG_DIR is the app's log folder"
+        Write-Warning "No events in the last 24 hours: check Filebeat is running and each app writes to <APP_LOGS_ROOT>\<RepoName>\Logs"
         return
     }
     foreach ($bucket in $buckets) { Write-Host ("OK  {0,-24} {1} event(s) in the last 24 hours" -f $bucket.key, $bucket.doc_count) }
@@ -190,7 +205,7 @@ if ($Verify) {
 
 Write-Host ""
 if (-not ($FilebeatConfig -or $RestartFilebeat)) {
-    Write-Host "Next: start (or restart) Filebeat: docker compose --profile shipper up -d in stack\, or rerun with"
+    Write-Host "Next: start Filebeat: docker compose -f stack\docker-compose.yml --profile shipper up -d, or rerun with"
     Write-Host "-FilebeatConfig <its filebeat.yml> -RestartFilebeat for an installed one."
 }
-Write-Host "Open Kibana > Dashboards: search for an app's name (RUDRA)."
+Write-Host "Open Kibana (http://localhost:5602 for the docker stack) > Dashboards and search for an app's label (RUDRA)."
