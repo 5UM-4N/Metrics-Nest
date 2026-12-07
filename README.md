@@ -11,7 +11,7 @@ there. RUDRA still writes its old name, `youtube-automation`; Filebeat renames i
 | App | `service.name` | Logs folder | Dashboards | Status |
 |---|---|---|---|---|
 | RUDRA | `Project-Rudra` | `App Logs\Project-Rudra\Logs` | 7: daily operations, pipeline, models, APIs and errors, backlog, uploads, validation | Live since 2026-12-07 ([Migration](docs/guides/migration.md); old stack removed) |
-| Phonetic Validator | `Phonetic-Validator` | `App Logs\Phonetic-Validator\Logs` | 2 drafted, on branch `onboarding/phonetic-validator` | Planned: the first app through [Onboarding](docs/guides/onboarding.md) |
+| Phonetic Validator | `Phonetic-Validator` | `App Logs\Phonetic-Validator\Logs` | 3: runs and words, library lookups, LLM, dictionaries and errors | Dashboards built; goes live when its branch `refactor/logging-and-tasks` is merged and `log_dir` is moved ([Onboarding](docs/guides/onboarding.md)) |
 
 ## Quick start (local Docker)
 
@@ -39,6 +39,7 @@ kibana/           common.py, apps/<app>.py, build.py                      the da
 kibana/objects/   <app>.ndjson                                            built saved objects (committed)
 setup.ps1                                                                 loads all of it, checks events arrive
 compare.ps1                                                               compares old and new clusters (read-only)
+tools/validate_events.py                                                  checks an app's real event files against the schema
 tests/                                                                    config and dashboard checks
 docs/                                                                     guides and reference
 ```
@@ -62,4 +63,10 @@ docs/                                                                     guides
 
 ```powershell
 python -m unittest discover -s tests -t .
+```
+
+To check an app's real log files before or after Filebeat ships them:
+
+```powershell
+python -m tools.validate_events "D:\Work\App Logs\Phonetic-Validator\Logs"
 ```

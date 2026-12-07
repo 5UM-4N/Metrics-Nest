@@ -60,6 +60,7 @@ curl.exe -s -u elastic:changeme -X POST http://localhost:9201/_index_template/_s
 | File | Checks |
 |---|---|
 | `tests/test_kibana_objects.py` | Every app's objects: scope, mapped fields, chart layout, grid, references, built files |
+| `tests/test_validate_events.py` | `tools/validate_events.py`'s rules, real Phonetic Validator events (`tests/data/`) pass, and its dashboard slot constants match what it writes |
 | `tests/test_config.py` | Template, policy, and stream names agree; every app has a variable, mount, and both Filebeat inputs |
 
 The tests need only the standard library.

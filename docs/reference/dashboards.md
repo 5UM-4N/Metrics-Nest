@@ -29,10 +29,24 @@ object IDs start with `rudra-` instead of `yta-`. RUDRA's
 Saved searches: Failed videos, Errors, Runs, Uploads, Replaced videos, Overwrite problems, One video's journey,
 Script reviews and validation failures, and Validation rule warnings and failures.
 
-## Planned: Phonetic Validator (`Phonetic-Validator`)
+## Phonetic Validator (`Phonetic-Validator`)
 
-Two dashboards are drafted on the branch `onboarding/phonetic-validator`: **Runs and words** and **LLM,
-dictionaries, and errors**. They're added here when it's onboarded ([Onboarding](../guides/onboarding.md)).
+Built from the events of Phonetic-Validator's `refactor/logging-and-tasks` branch (its
+`docs/operations/monitoring.md` lists them). Object IDs start with `pv-`. Two kinds of process write events:
+its commands (`python main.py ...`) and library sessions, where another app calls `lookup()`; a session's
+`app.channel` is the calling app.
+
+| Dashboard | Time range | Shows |
+|---|---|---|
+| Phonetic · Runs and words | 30 days | Failed runs, runs by command and exit code, words by status and confidence, generated / review / LLM counts per run, agreeing sources, changed words, words for review |
+| Phonetic · Library lookups | 30 days | Lookups per day by calling app, lookup time, status, sessions per app, most looked-up words |
+| Phonetic · LLM, dictionaries, and errors | 30 days | Time per word step, why steps were skipped, LLM source answers, LLM latency, tokens, speed, load time and prompt versions, dictionary builds, failures, warnings, busy skips, one word's journey |
+
+Saved searches: Runs, Words for review, Library lookups, Errors and warnings, and One word's journey.
+
+Exit codes are matched on the `run.finish` message (`... exit code N`), not read from a metadata slot: the
+slot `exit_code` lands in depends on the command (10 for a validate run, 3 for `--learn`). The step panels
+need DEBUG events, which validate runs and library sessions write to the events file.
 
 ## Useful KQL
 

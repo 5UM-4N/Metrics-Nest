@@ -16,7 +16,7 @@ dashboards.
 flowchart LR
     subgraph Host["This host"]
         R["RUDRA<br/>events.jsonl, api-events.jsonl"]
-        P["Phonetic Validator (planned)<br/>phonetic-validator-events.jsonl"]
+        P["Phonetic Validator<br/>phonetic-validator-events.jsonl,<br/>phonetic-validator-lookup-&lt;pid&gt;-events.jsonl"]
         N["Next app<br/>&lt;name&gt;-events.jsonl"]
         FB["Filebeat<br/>one input: App Logs root"]
         ES[("Elasticsearch<br/>logs-apps-default")]

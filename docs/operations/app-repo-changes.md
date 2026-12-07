@@ -27,10 +27,15 @@ The cutover is done ([Migration](../guides/migration.md)); the rest are repo cle
 
 ## Phonetic Validator
 
-Its changes are part of its onboarding ([Onboarding](../guides/onboarding.md)): set `SERVICE_NAME` to its repo
-name, `Phonetic-Validator` (it writes `phonetic-validator` today), log library `lookup()` calls,
-move `log_dir` to `D:\Work\App Logs\Phonetic-Validator\Logs`, and fix `run.finish` so `exit_code` fits in
-the 10 metadata slots (a validate run has 11 keys today).
+Its changes are part of its onboarding ([Onboarding](../guides/onboarding.md)).
+
+| When | Change | Why |
+|---|---|---|
+| Done on its branch `refactor/logging-and-tasks` | `SERVICE_NAME = "Phonetic-Validator"`; library `lookup()` calls log `lookup.result` in their own `phonetic-validator-lookup-<pid>-events.jsonl`; `run.finish` fits 10 slots (`pending` left out); per-step DEBUG events; `tests/data/index-template.json` | What the dashboards here read |
+| To do | Merge `refactor/logging-and-tasks` into `stage`, then `main` | `main` still writes `phonetic-validator` with no lookup events |
+| To do | Copy `config.local.example.json` to `config.local.json` (`log_dir`: `D:/Work/App Logs/Phonetic-Validator/Logs`) | Filebeat reads only the App Logs root |
+| Suggested | Put `errors` and `exit_code` in the first two slots of `run.finish` and `session.finish` | Their slot moves with the command, so the dashboards match the message instead; a fixed slot would allow a "last exit code" panel like RUDRA's |
+| Any time | Keep `docs/operations/monitoring.md` pointing at Metrics-Nest, not YouTube Automation's Filebeat | Shipping moved here |
 
 ## Any app, when the template changes
 
