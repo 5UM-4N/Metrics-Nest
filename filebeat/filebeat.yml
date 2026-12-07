@@ -1,0 +1,50 @@
+# Filebeat installed on the host (Windows service): ships every app's events to Elasticsearch.
+#
+# Every line of an app's *events.jsonl is already an Elastic Common Schema document carrying its own
+# service.name, so Filebeat only reads it, decodes the JSON into the event root, and writes it to the shared
+# data stream logs-apps-default. Load the index template, ILM policy, and data view first (setup.ps1).
+#
+# Set these environment variables for the Filebeat service, or replace them below:
+#   RUDRA_LOG_DIR                e.g. D:\Work\Orgs\shiva-vashi\YouTube content\logs
+#   PHONETIC_VALIDATOR_LOG_DIR   e.g. D:\Work\Orgs\shiva-vashi\Phonetic-Validator\logs
+#   ES_HOSTS                     e.g. https://localhost:9200
+#   ES_API_KEY                   an API key "id:key" with write access to logs-apps-*
+#
+# Onboarding a new app: add one input like these (docs/onboarding.md).
+
+filebeat.inputs:
+  - type: filestream
+    id: youtube-automation-events   # RUDRA; kept from its old config so Filebeat resumes where it stopped
+    paths:
+      - ${RUDRA_LOG_DIR}/*events.jsonl*                 # events.jsonl, api-events.jsonl, and their rotated copies
+    prospector.scanner.check_interval: 10s
+    parsers: &ndjson
+      - ndjson:
+          target: ""
+          overwrite_keys: true      # the app's @timestamp, host.name, message, ... win over Filebeat's
+          add_error_key: true
+    processors: &drop
+      # Filebeat's own metadata isn't needed and would add unmapped fields.
+      - drop_fields:
+          fields: ["agent", "input", "log.file", "log.offset"]
+          ignore_missing: true
+
+  - type: filestream
+    id: phonetic-validator-events
+    paths:
+      - ${PHONETIC_VALIDATOR_LOG_DIR}/*events.jsonl*    # phonetic-validator-events.jsonl and its rotated copies
+    prospector.scanner.check_interval: 10s
+    parsers: *ndjson
+    processors: *drop
+
+output.elasticsearch:
+  hosts: ["${ES_HOSTS}"]
+  api_key: "${ES_API_KEY}"
+  index: "logs-apps-default"   # a data stream; Filebeat uses op_type create
+
+# The template, ILM policy, and data view come from this repo, not from Filebeat.
+setup.template.enabled: false
+setup.ilm.enabled: false
+setup.dashboards.enabled: false
+
+logging.level: info

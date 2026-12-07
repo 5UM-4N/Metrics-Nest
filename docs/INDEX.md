@@ -1,0 +1,37 @@
+---
+title: Documentation index
+last_updated: 2026-12-07
+---
+
+# Metrics-Nest documentation
+
+Metrics-Nest holds the Elasticsearch, Kibana, and Filebeat setup that every app on this host shares.
+
+## Guides
+
+| Page | What it covers |
+|---|---|
+| [Setup](guides/setup.md) | Start the stack, load the template and dashboards, check events arrive, migrate from RUDRA's stack |
+| [Onboarding an app](guides/onboarding.md) | Make a new app's events fit the schema, ship them, and give it dashboards |
+| [Development](guides/development.md) | Change dashboards or the template, rebuild, and test |
+
+## Reference
+
+| Page | What it covers |
+|---|---|
+| [Event schema](reference/event-schema.md) | Every field an app may write, and the rules for using them |
+| [Configuration](reference/configuration.md) | Index, policy, and data view names; environment variables; `setup.ps1` switches |
+| [Dashboards](reference/dashboards.md) | Each app's dashboards and saved searches |
+
+## Operations
+
+| Page | What it covers |
+|---|---|
+| [Runbook](operations/runbook.md) | Daily checks, common problems, and maintenance |
+| [Changes for app repos](operations/app-repo-changes.md) | Follow-ups in RUDRA and Phonetic Validator |
+
+## Architecture
+
+| Page | What it covers |
+|---|---|
+| [Overview](architecture/overview.md) | Context, deployment, data flow, and decisions |

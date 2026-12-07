@@ -1,0 +1,67 @@
+# Elasticsearch + Kibana + Filebeat for every app's events, on one host.
+# Guide: docs/setup.md
+#
+#   docker compose up -d                       # Elasticsearch and Kibana
+#   ..\setup.ps1 -ElasticUrl http://localhost:9200 -KibanaUrl http://localhost:5601
+#   docker compose --profile shipper up -d     # Filebeat (start it only after setup.ps1)
+#
+# Local use only: security is off and the ports are bound to 127.0.0.1.
+
+name: metrics-nest
+
+services:
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:${ELASTIC_VERSION:-8.15.3}
+    container_name: mn-elasticsearch
+    environment:
+      - discovery.type=single-node
+      - xpack.security.enabled=false
+      - xpack.security.enrollment.enabled=false
+      - ES_JAVA_OPTS=-Xms${ES_HEAP:-1g} -Xmx${ES_HEAP:-1g}
+    ports:
+      - "127.0.0.1:9200:9200"
+    volumes:
+      - esdata:/usr/share/elasticsearch/data
+    healthcheck:
+      test: ["CMD-SHELL", "curl -s http://localhost:9200/_cluster/health | grep -qE '\"status\":\"(green|yellow)\"'"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+    restart: unless-stopped
+
+  kibana:
+    image: docker.elastic.co/kibana/kibana:${ELASTIC_VERSION:-8.15.3}
+    container_name: mn-kibana
+    environment:
+      - ELASTICSEARCH_HOSTS=http://elasticsearch:9200
+    ports:
+      - "127.0.0.1:5601:5601"
+    depends_on:
+      elasticsearch:
+        condition: service_healthy
+    restart: unless-stopped
+
+  filebeat:
+    image: docker.elastic.co/beats/filebeat:${ELASTIC_VERSION:-8.15.3}
+    container_name: mn-filebeat
+    profiles: ["shipper"]           # not started by a plain "docker compose up"
+    user: root
+    command: ["filebeat", "-e", "--strict.perms=false"]
+    volumes:
+      - ./filebeat.docker.yml:/usr/share/filebeat/filebeat.yml:ro
+      # One read-only mount per app, at /logs/<app>. Onboarding a new app: docs/onboarding.md.
+      - "${RUDRA_LOG_DIR:?Set RUDRA_LOG_DIR in .env}:/logs/rudra:ro"
+      - "${PHONETIC_VALIDATOR_LOG_DIR:?Set PHONETIC_VALIDATOR_LOG_DIR in .env}:/logs/phonetic-validator:ro"
+      - filebeatdata:/usr/share/filebeat/data   # remembers how far each file was read
+    depends_on:
+      elasticsearch:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  # Named after the volumes of RUDRA's old stack (deploy/elastic, compose project youtube-automation-elastic),
+  # so moving to this stack keeps the indexed events and Filebeat's read positions.
+  esdata:
+    name: youtube-automation-elastic_esdata
+  filebeatdata:
+    name: youtube-automation-elastic_filebeatdata
