@@ -6,8 +6,21 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- `compare.ps1`: compares one app's events in the old and new clusters (per day and action, dashboard
+  numbers, step-time percentiles, mapped fields, and a random sample). Read-only; exit code 0, 1, or 2.
+- The migration guide (`docs/guides/migration.md`): run side by side, replay RUDRA's log files, compare,
+  cut over, clean up.
+
 ### Changed
 
+- The stack now runs beside RUDRA's old one instead of taking it over: ports 9201 / 5602 (`ES_PORT`,
+  `KIBANA_PORT`), its own `metrics-nest_*` volumes, and a migration-only Filebeat input (`rudra-legacy`) that
+  replays RUDRA's current log folder (`RUDRA_LEGACY_LOG_DIR`) from its first file.
+- The data view covers only `logs-apps-*`: RUDRA's history is replayed into it.
+- Phonetic Validator is out of the first release. It's planned as the first app through onboarding; its draft
+  dashboards are on the branch `onboarding/phonetic-validator`.
 - Each app's log folder is named after its repo: RUDRA's is `Project-Rudra` (it was `Rudra`).
 - Every app now writes its logs to `D:\Work\App Logs\<AppName>\Logs` (`APP_LOGS_ROOT` in `stack/.env`). One
   Filebeat input, `*/Logs/*events.jsonl*`, replaces the input, variable, and mount each app had, so a new app

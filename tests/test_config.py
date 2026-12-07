@@ -34,11 +34,28 @@ class ConfigTests(unittest.TestCase):
             self.assertIn(f'index: "{STREAM}"', text(*path), path)
 
     def test_one_input_reads_every_apps_logs_folder_under_the_app_logs_root(self):
-        # Every app writes to <App Logs root>\<AppName>\Logs, so a new app needs no Filebeat change.
+        # Every app writes to <App Logs root>\<RepoName>\Logs, so a new app needs no Filebeat change. The Docker
+        # Filebeat also reads RUDRA's old folder during the migration.
         self.assertEqual(input_paths(text("filebeat", "filebeat.yml")), ["${APP_LOGS_ROOT}/*/Logs/*events.jsonl*"])
-        self.assertEqual(input_paths(text("stack", "filebeat.docker.yml")), ["/applogs/*/Logs/*events.jsonl*"])
+        self.assertEqual(input_paths(text("stack", "filebeat.docker.yml")),
+                         ["/applogs/*/Logs/*events.jsonl*", "/legacy/rudra/*events.jsonl*"])
         self.assertIn(":/applogs:ro", text("stack", "docker-compose.yml"))
         self.assertIn("APP_LOGS_ROOT=D:\\Work\\App Logs", text("stack", ".env.example"))
+
+    def test_the_stack_runs_beside_the_old_one_without_touching_it(self):
+        compose = text("stack", "docker-compose.yml")
+        self.assertIn('"127.0.0.1:${ES_PORT:-9201}:9200"', compose)
+        self.assertIn('"127.0.0.1:${KIBANA_PORT:-5602}:5601"', compose)
+        self.assertNotIn("youtube-automation-elastic", compose)   # never the old stack's volumes
+        self.assertEqual(re.findall(r"container_name: (\S+)", compose),   # nor its container names (yta-*)
+                         ["mn-elasticsearch", "mn-kibana", "mn-filebeat"])
+        self.assertIn('"${RUDRA_LEGACY_LOG_DIR:-./legacy-empty}:/legacy/rudra:ro"', compose)
+        self.assertEqual([p.name for p in (ROOT / "stack" / "legacy-empty").iterdir()], ["README.txt"])
+
+    def test_filebeat_input_ids_are_unique(self):
+        for path in (("filebeat", "filebeat.yml"), ("stack", "filebeat.docker.yml")):
+            ids = re.findall(r"^\s+id: (\S+)", text(*path), re.MULTILINE)
+            self.assertEqual(len(ids), len(set(ids)), path)
 
     def test_every_app_names_its_logs_folder(self):
         folders = [app.LOG_FOLDER for app in build.APPS.values()]

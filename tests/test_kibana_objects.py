@@ -84,7 +84,7 @@ class HelperTests(unittest.TestCase):
 
     def test_the_data_view_covers_the_shared_stream_and_shows_durations_in_milliseconds(self):
         view = common.data_view()
-        self.assertIn("logs-apps-*", view["attributes"]["title"].split(","))
+        self.assertEqual(view["attributes"]["title"], "logs-apps-*")
         self.assertEqual(json.loads(view["attributes"]["fieldFormatMap"])["event.duration"]["params"]["outputFormat"],
                          "asMilliseconds")
 

@@ -14,9 +14,10 @@ last_updated: 2026-12-07
 | Data stream | `logs-apps-default` | Both Filebeat configs (`output.elasticsearch.index`) |
 | Index template | `apps-events`, for `logs-apps-*`, priority 250 | `elasticsearch/index-template.json`, `setup.ps1` |
 | ILM policy | `apps-events-90d`: roll over at 7 days or 10 GB per primary shard, delete at 90 days | `elasticsearch/ilm-policy.json`, `setup.ps1` |
-| Data view | `apps-events`, "All apps events", over `logs-apps-*,logs-youtube_automation-*` | `kibana/common.py` |
+| Data view | `apps-events`, "All apps events", over `logs-apps-*` | `kibana/common.py` |
 | Docker containers | `mn-elasticsearch`, `mn-kibana`, `mn-filebeat` | `stack/docker-compose.yml` |
-| Docker volumes | `youtube-automation-elastic_esdata`, `youtube-automation-elastic_filebeatdata` (RUDRA's, kept) | `stack/docker-compose.yml` |
+| Docker volumes | `metrics-nest_esdata`, `metrics-nest_filebeatdata` (its own; RUDRA's old stack keeps `youtube-automation-elastic_*`) | `stack/docker-compose.yml` |
+| Filebeat inputs | `app-logs` (the App Logs root); `rudra-legacy` (RUDRA's old folder, migration only, Docker only) | `stack/filebeat.docker.yml` |
 
 ## `stack/.env`
 
@@ -24,26 +25,29 @@ last_updated: 2026-12-07
 |---|---|---|
 | `ELASTIC_VERSION` | `8.15.3` | Version of all three containers |
 | `ES_HEAP` | `1g` | Elasticsearch heap |
+| `ES_PORT` | `9201` | Elasticsearch's host port (9200 is RUDRA's old stack until the migration) |
+| `KIBANA_PORT` | `5602` | Kibana's host port (5601 is RUDRA's old stack until the migration) |
 | `APP_LOGS_ROOT` | `D:\Work\App Logs` | The root of every app's logs, mounted read-only at `/applogs` |
+| `RUDRA_LEGACY_LOG_DIR` | unset: `stack/legacy-empty` | Migration only: RUDRA's old log folder, mounted at `/legacy/rudra` and replayed ([Migration](../guides/migration.md)) |
 
 The `.env` file is git-ignored.
 
 ## Log folders
 
-Every app writes to `<APP_LOGS_ROOT>\<RepoName>\Logs`: the folder is the app's repo name, so it's easy to trace. Filebeat's one input reads `*/Logs/*events.jsonl*`
-under the root.
+Every app writes to `<APP_LOGS_ROOT>\<RepoName>\Logs`: the folder is the app's repo name, so it's easy to
+trace. Filebeat's one input reads `*/Logs/*events.jsonl*` under the root.
 
 | App | Folder |
 |---|---|
 | RUDRA | `D:\Work\App Logs\Project-Rudra\Logs` |
-| Phonetic Validator | `D:\Work\App Logs\Phonetic-Validator\Logs` |
+| Phonetic Validator (planned) | `D:\Work\App Logs\Phonetic-Validator\Logs` |
 
 ## Installed Filebeat environment
 
 | Variable | Example |
 |---|---|
 | `APP_LOGS_ROOT` | `D:\Work\App Logs` |
-| `ES_HOSTS` | `https://localhost:9200` |
+| `ES_HOSTS` | `http://localhost:9201` |
 | `ES_API_KEY` | `id:key`, with write access to `logs-apps-*` |
 
 ## `setup.ps1` switches
@@ -52,7 +56,7 @@ under the root.
 |---|---|
 | `-ElasticUrl <url>` | Loads the ILM policy and the index template |
 | `-KibanaUrl <url>` | Imports every app's `kibana/objects/<app>.ndjson`, overwriting objects with the same ID |
-| `-App <name>[,<name>]` | Imports only these apps' objects (`rudra`, `phonetic-validator`) |
+| `-App <name>[,<name>]` | Imports only these apps' objects (`rudra`) |
 | `-SkipKibanaObjects` | Skips the import |
 | `-ApiKey <key>` | API key (default `$env:ES_API_KEY`) |
 | `-User`, `-Password` | Basic auth instead of an API key |
@@ -61,3 +65,19 @@ under the root.
 | `-RestartFilebeat` | Restarts the Windows service `filebeat`, or else the container `mn-filebeat` |
 | `-Verify` | Counts each app's events in the last 24 hours, by `service.name` (needs `-ElasticUrl`) |
 | `-WhatIf` | Shows what would change, without changing it |
+
+## `compare.ps1` switches
+
+Read-only: it only searches both clusters. Exit code 0 when everything matches, 1 on differences, 2 when a
+cluster can't be read.
+
+| Switch | Default | Meaning |
+|---|---|---|
+| `-OldUrl`, `-OldIndex` | `http://localhost:9200`, `logs-youtube_automation-*` | The old cluster |
+| `-NewUrl`, `-NewIndex` | `http://localhost:9201`, `logs-apps-*` | The new cluster |
+| `-Service` | `youtube-automation` | The app's `service.name` |
+| `-Days`, `-LagMinutes` | `90`, `15` | The window: from `-Days` ago to `-LagMinutes` ago |
+| `-Samples` | `100` | Random old events looked up in the new cluster |
+| `-DurationTolerance` | `0.01` | Allowed relative difference in step-time percentiles |
+| `-ShowAll` | off | List matching rows too, not only differences |
+| `-SkipCertificateCheck` | off | For self-signed certificates |

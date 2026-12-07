@@ -48,7 +48,7 @@ Leave out fields that aren't set; don't write `null`.
 | `app.schema` | integer | `1` |
 | `app.run_id` | keyword | One process run |
 | `app.batch_id` | keyword | One batch within a run |
-| `app.channel`, `app.playlist`, `app.topic` | keyword | A three-level grouping. `app.topic.text` is full-text. Apps may reuse these: Phonetic Validator uses them for file, section, and word |
+| `app.channel`, `app.playlist`, `app.topic` | keyword | A three-level grouping. `app.topic.text` is full-text. Apps may reuse these for their own three levels |
 | `app.provider` | keyword | The external service or tool, for example `ollama` |
 | `app.item_status` | keyword | An item's result, for example `published`, `generated`, `failed`, `skipped` |
 | `app.attempt` | integer | Retry number |
@@ -86,8 +86,8 @@ Use these values for `error.code`, so the failure panels group errors the same w
 
 ```json
 {"@timestamp": "2026-12-07T06:02:10.412+05:30", "message": "Run 20261207-060210-a1b2 finished with exit code 0",
- "log": {"level": "info", "logger": "ops.run_log"}, "service": {"name": "phonetic-validator", "version": "1b7d759"},
+ "log": {"level": "info", "logger": "ops.run_log"}, "service": {"name": "youtube-automation", "version": "1b7d759"},
  "event": {"dataset": "run", "action": "run.finish", "outcome": "success", "duration": 41231000000},
  "app": {"schema": 1, "run_id": "20261207-060210-a1b2",
-         "metadataKey1Name": "total", "metadataKey1Value": "512"}}
+         "metadataKey1Name": "published", "metadataKey1Value": "3"}}
 ```

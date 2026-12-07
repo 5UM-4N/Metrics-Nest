@@ -28,24 +28,10 @@ Moved unchanged from RUDRA's `deploy/elastic`, apart from the `service.name` fil
 Saved searches: Failed videos, Errors, Runs, Uploads, Replaced videos, Overwrite problems, One video's journey,
 Script reviews and validation failures, and Validation rule warnings and failures.
 
-## Phonetic Validator (`phonetic-validator`)
+## Planned: Phonetic Validator (`phonetic-validator`)
 
-| Dashboard | Time range | Shows |
-|---|---|---|
-| Phonetic Validator · Runs and words | 30 days | Runs by outcome, longest run, words checked, generated, and for review per day, LLM answers and picks, words by status, confidence, and picker, respellings changed, candidates per word, low-confidence words |
-| Phonetic Validator · LLM, dictionaries, and errors | 30 days | LLM latency by purpose and model, LLM calls by outcome, dictionary build time, failures by code |
-
-Saved searches: Low-confidence words, Runs, Errors, and One word's history (edit the `trace.id`).
-
-The panels read these metadata slots:
-
-| `event.action` | Slots |
-|---|---|
-| `item.result` | 1 `status`, 2 `confidence`, 3 `respelling`, 4 `iast`, 5 `sources`, 6 `candidates`, 7 `picked_by`, 8 `changed` |
-| `batch.validate` | 1 `total`, 2 `manual`, 3 `confirmed`, 4 `generated`, 5 `skipped`, 6 `pending`, 7 `review`, 8 `llm_source`, 9 `llm_picked` |
-
-Run panels use `event.outcome`, not `exit_code`. A validate run's `run.finish` has 11 keys, so `exit_code` is
-dropped ([app repo changes](../operations/app-repo-changes.md)).
+Two dashboards are drafted on the branch `onboarding/phonetic-validator`: **Runs and words** and **LLM,
+dictionaries, and errors**. They're added here when it's onboarded ([Onboarding](../guides/onboarding.md)).
 
 ## Across apps
 

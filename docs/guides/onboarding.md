@@ -7,6 +7,10 @@ last_updated: 2026-12-07
 
 # Onboarding an app
 
+> **Next up:** Phonetic Validator is the first app to onboard with this guide, after RUDRA's migration. Its
+> draft dashboards are on the branch `onboarding/phonetic-validator`. It first needs to log its library
+> `lookup()` calls, which today write no events.
+
 Onboarding a new app has three parts: its events, its Filebeat input, and its dashboards. In this guide the
 example app is called `my-app`.
 
@@ -15,14 +19,14 @@ example app is called `my-app`.
 This part happens in the app's own repo.
 
 1. **Write ECS events, one JSON document per line.** The simplest way is to copy RUDRA's `core/events.py` and
-   `ops/run/run_log.py`, as Phonetic Validator did. Set `SERVICE_NAME = "my-app"`.
+   `ops/run/run_log.py`. Set `SERVICE_NAME = "my-app"`.
 2. **Name the file `<something>events.jsonl`.** Filebeat reads `*events.jsonl*`, which includes rotated copies.
    Rotate at midnight. Give each process its own file, because two processes rotating one file conflict on Windows.
 3. **Only use mapped fields.** See [Event schema](../reference/event-schema.md). Put app-specific values in the
    ten `app.metadataKey<N>` slots rather than inventing new fields. If you really need a new typed field, add
    it to `elasticsearch/index-template.json` here first.
 4. **Add a test in the app** that compares every field it writes to a copy of this repo's
-   `elasticsearch/index-template.json`. RUDRA and Phonetic Validator each have one in `tests/test_logging.py`.
+   `elasticsearch/index-template.json`. RUDRA has one in `tests/test_logging.py`.
 
 Check a line of the app's output:
 
@@ -43,7 +47,8 @@ within 10 seconds, with no config change and no restart.
 
 ## 3. Give it dashboards
 
-1. Create `kibana/apps/my_app.py`, using `kibana/apps/phonetic_validator.py` as the model:
+1. Create `kibana/apps/my_app.py`, using `kibana/apps/rudra.py` as the model. The branch
+   `onboarding/phonetic-validator` has a smaller, complete example (`kibana/apps/phonetic_validator.py`):
 
    ```python
    from kibana.common import App, count, dashboard, per_day, terms
@@ -76,7 +81,7 @@ within 10 seconds, with no config change and no restart.
    ```powershell
    python -m kibana.build
    python -m unittest discover -s tests -t .
-   .\setup.ps1 -KibanaUrl http://localhost:5601 -App my-app
+   .\setup.ps1 -KibanaUrl http://localhost:5602 -App my-app
    ```
 
 4. Run the app, then check with `-Verify`.

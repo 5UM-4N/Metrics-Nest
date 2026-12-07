@@ -1,11 +1,12 @@
 # Elasticsearch + Kibana + Filebeat for every app's events, on one host.
-# Guide: docs/setup.md
+# Guides: docs/guides/setup.md, docs/guides/migration.md
 #
 #   docker compose up -d                       # Elasticsearch and Kibana
-#   ..\setup.ps1 -ElasticUrl http://localhost:9200 -KibanaUrl http://localhost:5601
+#   ..\setup.ps1 -ElasticUrl http://localhost:9201 -KibanaUrl http://localhost:5602
 #   docker compose --profile shipper up -d     # Filebeat (start it only after setup.ps1)
 #
-# Local use only: security is off and the ports are bound to 127.0.0.1.
+# It runs beside RUDRA's old stack (yta-*, ports 9200 / 5601) without touching it: its own ports and its own
+# volumes. Local use only: security is off and the ports are bound to 127.0.0.1.
 
 name: metrics-nest
 
@@ -19,7 +20,7 @@ services:
       - xpack.security.enrollment.enabled=false
       - ES_JAVA_OPTS=-Xms${ES_HEAP:-1g} -Xmx${ES_HEAP:-1g}
     ports:
-      - "127.0.0.1:9200:9200"
+      - "127.0.0.1:${ES_PORT:-9201}:9200"
     volumes:
       - esdata:/usr/share/elasticsearch/data
     healthcheck:
@@ -35,7 +36,7 @@ services:
     environment:
       - ELASTICSEARCH_HOSTS=http://elasticsearch:9200
     ports:
-      - "127.0.0.1:5601:5601"
+      - "127.0.0.1:${KIBANA_PORT:-5602}:5601"
     depends_on:
       elasticsearch:
         condition: service_healthy
@@ -49,8 +50,11 @@ services:
     command: ["filebeat", "-e", "--strict.perms=false"]
     volumes:
       - ./filebeat.docker.yml:/usr/share/filebeat/filebeat.yml:ro
-      # Every app's logs, as <AppName>/Logs under one root (docs/guides/onboarding.md).
+      # Every app's logs, as <RepoName>/Logs under one root (docs/guides/onboarding.md).
       - "${APP_LOGS_ROOT:-D:\\Work\\App Logs}:/applogs:ro"
+      # Migration only: RUDRA's log folder from before the App Logs root, replayed from its first file
+      # (docs/guides/migration.md). Unset RUDRA_LEGACY_LOG_DIR after the cutover: an empty folder is mounted.
+      - "${RUDRA_LEGACY_LOG_DIR:-./legacy-empty}:/legacy/rudra:ro"
       - filebeatdata:/usr/share/filebeat/data   # remembers how far each file was read
     depends_on:
       elasticsearch:
@@ -58,9 +62,6 @@ services:
     restart: unless-stopped
 
 volumes:
-  # Named after the volumes of RUDRA's old stack (deploy/elastic, compose project youtube-automation-elastic),
-  # so moving to this stack keeps the indexed events and Filebeat's read positions.
+  # Its own volumes (metrics-nest_esdata, metrics-nest_filebeatdata): RUDRA's old stack keeps its data.
   esdata:
-    name: youtube-automation-elastic_esdata
   filebeatdata:
-    name: youtube-automation-elastic_filebeatdata

@@ -12,9 +12,9 @@ import json
 
 DATA_VIEW_ID = "apps-events"
 DATA_VIEW_NAME = "All apps events"
-# The shared data stream, and RUDRA's stream from before Metrics-Nest, so its older events stay searchable
-# until they age out (90 days).
-DATA_VIEW_TITLE = "logs-apps-*,logs-youtube_automation-*"
+# The shared data stream. RUDRA's history is replayed into it from its log files (docs/guides/migration.md),
+# so there's no old stream to cover.
+DATA_VIEW_TITLE = "logs-apps-*"
 INDEX_REF = "kibanaSavedObjectMeta.searchSourceJSON.index"
 VERSIONS = {"index-pattern": "7.11.0", "visualization": "7.17.0", "search": "7.9.3", "dashboard": "7.17.0"}
 CORE_VERSION = "7.17.0"

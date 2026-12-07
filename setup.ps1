@@ -19,15 +19,15 @@
 
 .EXAMPLE
     $env:ES_API_KEY = "<base64 id:key>"
-    .\setup.ps1 -ElasticUrl https://localhost:9200 -KibanaUrl http://localhost:5601
+    .\setup.ps1 -ElasticUrl http://localhost:9201 -KibanaUrl http://localhost:5602
 
 .EXAMPLE
     # The docker stack, then check events arrive.
-    .\setup.ps1 -ElasticUrl http://localhost:9200 -KibanaUrl http://localhost:5601 -Verify
+    .\setup.ps1 -ElasticUrl http://localhost:9201 -KibanaUrl http://localhost:5602 -Verify
 
 .EXAMPLE
     # Only one app's dashboards, after changing them.
-    .\setup.ps1 -KibanaUrl http://localhost:5601 -App phonetic-validator
+    .\setup.ps1 -KibanaUrl http://localhost:5602 -App rudra
 
 .EXAMPLE
     # An installed Filebeat; -WhatIf shows what would change.
@@ -193,4 +193,4 @@ if (-not ($FilebeatConfig -or $RestartFilebeat)) {
     Write-Host "Next: start (or restart) Filebeat: docker compose --profile shipper up -d in stack\, or rerun with"
     Write-Host "-FilebeatConfig <its filebeat.yml> -RestartFilebeat for an installed one."
 }
-Write-Host "Open Kibana > Dashboards: search for an app's name (RUDRA, Phonetic Validator)."
+Write-Host "Open Kibana > Dashboards: search for an app's name (RUDRA)."
