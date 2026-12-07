@@ -37,7 +37,8 @@ That's all: Filebeat's one input reads `<APP_LOGS_ROOT>/*/Logs/*events.jsonl*`, 
 within 10 seconds, with no config change and no restart.
 
 - The last folder must be named exactly `Logs`. Inside the container, folder names are case-sensitive.
-- Use a plain folder name for `<AppName>`, without spaces, for example `My-App`.
+- `<AppName>` is **the app's repo name**, exactly as on GitHub (for example `Project-Rudra`), so any folder
+  traces back to its repo.
 - Record it as `LOG_FOLDER` in the app's dashboard module (step 3).
 
 ## 3. Give it dashboards

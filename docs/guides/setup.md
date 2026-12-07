@@ -79,7 +79,7 @@ stack uses the same Docker volumes, so the indexed events carry over.
 
    | App | Old `log_dir` | New `log_dir` |
    |---|---|---|
-   | RUDRA | `D:\Work\Orgs\shiva-vashi\YouTube content\logs` | `D:\Work\App Logs\Rudra\Logs` |
+   | RUDRA | `D:\Work\Orgs\shiva-vashi\YouTube content\logs` | `D:\Work\App Logs\Project-Rudra\Logs` |
    | Phonetic Validator | `logs` (in its repo) | `D:\Work\App Logs\Phonetic-Validator\Logs` |
 
    **Don't copy the old `*events.jsonl*` files** into the new folders. RUDRA's were already shipped, and

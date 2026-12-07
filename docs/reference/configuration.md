@@ -30,12 +30,12 @@ The `.env` file is git-ignored.
 
 ## Log folders
 
-Every app writes to `<APP_LOGS_ROOT>\<AppName>\Logs`. Filebeat's one input reads `*/Logs/*events.jsonl*`
+Every app writes to `<APP_LOGS_ROOT>\<RepoName>\Logs`: the folder is the app's repo name, so it's easy to trace. Filebeat's one input reads `*/Logs/*events.jsonl*`
 under the root.
 
 | App | Folder |
 |---|---|
-| RUDRA | `D:\Work\App Logs\Rudra\Logs` |
+| RUDRA | `D:\Work\App Logs\Project-Rudra\Logs` |
 | Phonetic Validator | `D:\Work\App Logs\Phonetic-Validator\Logs` |
 
 ## Installed Filebeat environment

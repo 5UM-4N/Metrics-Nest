@@ -15,7 +15,7 @@ convenient.
 
 | Change | Why |
 |---|---|
-| `log_dir` → `D:\Work\App Logs\Rudra\Logs` (from `YouTube content\logs`); move `tasks.json` there too | Every app's logs live under one root that Filebeat reads ([Setup › Migrate](../guides/setup.md#migrate-from-rudras-stack)) |
+| `log_dir` → `D:\Work\App Logs\Project-Rudra\Logs` (from `YouTube content\logs`); move `tasks.json` there too | Every app's logs live under one root that Filebeat reads ([Setup › Migrate](../guides/setup.md#migrate-from-rudras-stack)) |
 | Stop the old stack before starting this one: `docker compose --profile shipper down` in `deploy/elastic`, without `-v` | Both stacks use ports 9200 and 5601; this one reuses the old volumes |
 | Remove `deploy/elastic/` and `tests/test_kibana_objects.py` | They now live here (`kibana/`, `tests/`) |
 | Keep a copy of `index-template.json` for `tests/test_logging.py`, for example at `tests/data/index-template.json`, and point the test at it | The test reads the template from `deploy/elastic/` today |
