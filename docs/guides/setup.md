@@ -57,7 +57,7 @@ This page sets up a fresh stack. To move RUDRA from its old stack, follow [Migra
    Each app with events in the last 24 hours is listed with its count:
 
    ```text
-   OK  youtube-automation       1832 event(s) in the last 24 hours
+   OK  Project-Rudra            1832 event(s) in the last 24 hours
    ```
 
 ## Installed Filebeat (Windows service)

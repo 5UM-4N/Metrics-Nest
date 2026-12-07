@@ -10,9 +10,10 @@ last_updated: 2026-12-07
 Find them in Kibana under **☰ › Dashboards**: search for the app's name. All of them use the data view **All
 apps events**, and every panel only sees its own app's `service.name`.
 
-## RUDRA (`youtube-automation`)
+## RUDRA (`Project-Rudra`)
 
-Moved unchanged from RUDRA's `deploy/elastic`, apart from the `service.name` filter. RUDRA's
+Moved from RUDRA's `deploy/elastic`. Changes: every panel filters on `service.name : "Project-Rudra"`, and the
+object IDs start with `rudra-` instead of `yta-`. RUDRA's
 `docs/operations/logging.md` describes the panels and the metadata slots they read.
 
 | Dashboard | Time range | Shows |
@@ -28,7 +29,7 @@ Moved unchanged from RUDRA's `deploy/elastic`, apart from the `service.name` fil
 Saved searches: Failed videos, Errors, Runs, Uploads, Replaced videos, Overwrite problems, One video's journey,
 Script reviews and validation failures, and Validation rule warnings and failures.
 
-## Planned: Phonetic Validator (`phonetic-validator`)
+## Planned: Phonetic Validator (`Phonetic-Validator`)
 
 Two dashboards are drafted on the branch `onboarding/phonetic-validator`: **Runs and words** and **LLM,
 dictionaries, and errors**. They're added here when it's onboarded ([Onboarding](../guides/onboarding.md)).

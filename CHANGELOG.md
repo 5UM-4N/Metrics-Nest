@@ -8,6 +8,8 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- `service.name` is the app's repo name. Both Filebeat configs rename RUDRA's `youtube-automation` to
+  `Project-Rudra` at ingest, until RUDRA writes it itself.
 - `compare.ps1`: compares one app's events in the old and new clusters (per day and action, dashboard
   numbers, step-time percentiles, mapped fields, and a random sample). Read-only; exit code 0, 1, or 2.
 - The migration guide (`docs/guides/migration.md`): run side by side, replay RUDRA's log files, compare,
@@ -15,6 +17,9 @@ All notable changes to this project are documented here. The format follows
 
 ### Changed
 
+- RUDRA's dashboards filter on `service.name : "Project-Rudra"`, and their IDs start with `rudra-` (were `yta-`).
+- `compare.ps1` maps the old `service.name` to the new one (`-OldService`, `-Service`), and compares sampled
+  events with sorted keys and without Filebeat's `agent` field.
 - The stack now runs beside RUDRA's old one instead of taking it over: ports 9201 / 5602 (`ES_PORT`,
   `KIBANA_PORT`), its own `metrics-nest_*` volumes, and a migration-only Filebeat input (`rudra-legacy`) that
   replays RUDRA's current log folder (`RUDRA_LEGACY_LOG_DIR`) from its first file.

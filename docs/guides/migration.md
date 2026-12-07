@@ -69,8 +69,10 @@ Invoke-RestMethod http://localhost:9201/logs-apps-*/_count
 .\compare.ps1
 ```
 
-It compares `service.name : "youtube-automation"` in `logs-youtube_automation-*` (old) and `logs-apps-*` (new),
-over the last 90 days up to 15 minutes ago, and exits 0 when everything matches. It only searches.
+It compares `service.name : "youtube-automation"` in `logs-youtube_automation-*` (old) with
+`service.name : "Project-Rudra"` in `logs-apps-*` (new). Filebeat renames RUDRA's old name to its repo name on
+the way in, and the sample check applies the same rename and ignores Filebeat's own `agent` field and key order. It runs
+over the last 90 days up to 15 minutes ago. It exits 0 when everything matches. It only searches.
 
 | Check | What a match means |
 |---|---|

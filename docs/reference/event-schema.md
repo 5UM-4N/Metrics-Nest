@@ -21,7 +21,7 @@ Leave out fields that aren't set; don't write `null`.
 | `@timestamp` | date | When the event was written (ISO 8601) |
 | `message` | text | One line, up to 2 KB |
 | `log.level` | keyword | `debug`, `info`, `warning`, `error` |
-| `service.name` | keyword | **The app's name.** Every dashboard filters on it. Never reuse another app's |
+| `service.name` | keyword | **The app's repo name**, exactly (for example `Project-Rudra`), the same as its logs folder. Every dashboard filters on it |
 | `event.dataset` | keyword | The category, for example `run`, `item`, `llm`, `http`, `error` |
 | `event.action` | keyword | What happened: `run.finish`, `ollama.chat`, `<module>.<function>` for plain lines |
 
@@ -75,6 +75,15 @@ number, so:
   `app.metadataDropped`.
 - Name each slot in the app's module in `kibana/apps/` (for example `CONFIDENCE = "app.metadataKey2Value"`).
 
+## Renamed at ingest
+
+An app that still writes an older `service.name` is renamed by Filebeat's top-level `processors` in both
+Filebeat configs, until the app writes its repo name itself:
+
+| Written by the app | Stored as |
+|---|---|
+| `youtube-automation` (RUDRA) | `Project-Rudra` |
+
 ## Error codes
 
 Use these values for `error.code`, so the failure panels group errors the same way for every app:
@@ -86,7 +95,7 @@ Use these values for `error.code`, so the failure panels group errors the same w
 
 ```json
 {"@timestamp": "2026-12-07T06:02:10.412+05:30", "message": "Run 20261207-060210-a1b2 finished with exit code 0",
- "log": {"level": "info", "logger": "ops.run_log"}, "service": {"name": "youtube-automation", "version": "1b7d759"},
+ "log": {"level": "info", "logger": "ops.run_log"}, "service": {"name": "Project-Rudra", "version": "1b7d759"},
  "event": {"dataset": "run", "action": "run.finish", "outcome": "success", "duration": 41231000000},
  "app": {"schema": 1, "run_id": "20261207-060210-a1b2",
          "metadataKey1Name": "published", "metadataKey1Value": "3"}}

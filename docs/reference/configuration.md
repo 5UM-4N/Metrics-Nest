@@ -75,7 +75,8 @@ cluster can't be read.
 |---|---|---|
 | `-OldUrl`, `-OldIndex` | `http://localhost:9200`, `logs-youtube_automation-*` | The old cluster |
 | `-NewUrl`, `-NewIndex` | `http://localhost:9201`, `logs-apps-*` | The new cluster |
-| `-Service` | `youtube-automation` | The app's `service.name` |
+| `-OldService` | `youtube-automation` | The app's `service.name` in the old cluster |
+| `-Service` | `Project-Rudra` | The app's `service.name` in the new cluster (renamed at ingest) |
 | `-Days`, `-LagMinutes` | `90`, `15` | The window: from `-Days` ago to `-LagMinutes` ago |
 | `-Samples` | `100` | Random old events looked up in the new cluster |
 | `-DurationTolerance` | `0.01` | Allowed relative difference in step-time percentiles |

@@ -96,6 +96,17 @@ flowchart TB
   app an event is from. Folder names are matched case-sensitively inside the container, so the folder must be
   `Logs`.
 
+### ADR-006: The repo name is the app's name
+
+- **Status:** Accepted
+- **Context:** RUDRA writes `service.name: youtube-automation`, its name before it was renamed, while its repo
+  and logs folder are `Project-Rudra`. RUDRA's repo isn't changed for now.
+- **Decision:** An app's `service.name` and logs folder are both its repo name. Filebeat renames
+  `youtube-automation` to `Project-Rudra` at ingest; dashboard IDs use `rudra-*`.
+- **Consequences:** Kibana shows only repo names. `compare.ps1` maps the old name to the new one. Once RUDRA
+  writes `Project-Rudra` itself, the rename does nothing and can be removed. A test checks each app's
+  `service.name` equals its logs folder.
+
 ### ADR-003: Dashboards built from Python, committed as NDJSON
 
 - **Status:** Accepted (kept from RUDRA)

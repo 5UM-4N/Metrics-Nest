@@ -12,6 +12,10 @@
       3. Field coverage: fields mapped on one side only
       4. A random sample of old events, each looked up in the new cluster and compared field by field
 
+    The app may have a different service.name on each side: RUDRA's old events say youtube-automation
+    (-OldService), and Filebeat renames them to its repo name, Project-Rudra (-Service), as they reach the new
+    cluster. Sampled events are compared with that rename applied, and without Filebeat's own agent field.
+
     Exit code 0 when everything matches, 1 when something differs, 2 when a cluster can't be read.
 
 .EXAMPLE
@@ -27,7 +31,8 @@ param(
     [string]$NewUrl = "http://localhost:9201",
     [string]$OldIndex = "logs-youtube_automation-*",
     [string]$NewIndex = "logs-apps-*",
-    [string]$Service = "youtube-automation",
+    [string]$OldService = "youtube-automation",
+    [string]$Service = "Project-Rudra",
     [int]$Days = 90,
     [int]$LagMinutes = 15,
     [int]$Samples = 100,
@@ -41,9 +46,13 @@ $end = [DateTime]::UtcNow.AddMinutes(-$LagMinutes).ToString("o")
 $start = [DateTime]::UtcNow.AddDays(-$Days).ToString("o")
 $script:differences = 0
 
-function Search([string]$Url, [string]$Index, [hashtable]$Body, [string]$Path = "_search") {
-    $request = @{ Method = "Post"; Uri = "$Url/$Index/$Path"; ContentType = "application/json"
-                  Body = ($Body | ConvertTo-Json -Depth 30 -Compress) }
+# Window() puts this placeholder where the service name goes; Search() fills in each side's name.
+$ServiceSlot = "__service.name__"
+
+function Search([string]$Url, [string]$Index, [hashtable]$Body, [string]$Name, [string]$Path = "_search") {
+    $json = ($Body | ConvertTo-Json -Depth 30 -Compress).Replace(
+        (ConvertTo-Json $ServiceSlot), (ConvertTo-Json $Name))
+    $request = @{ Method = "Post"; Uri = "$Url/$Index/$Path"; ContentType = "application/json"; Body = $json }
     if ($SkipCertificateCheck) { $request["SkipCertificateCheck"] = $true }
     Invoke-RestMethod @request
 }
@@ -51,13 +60,13 @@ function Search([string]$Url, [string]$Index, [hashtable]$Body, [string]$Path = 
 function Window([object[]]$Extra = @()) {
     # The app's events inside the comparison window, plus any extra filters.
     @{ bool = @{ filter = @(
-        @{ term = @{ "service.name" = $Service } },
+        @{ term = @{ "service.name" = $ServiceSlot } },
         @{ range = @{ "@timestamp" = @{ gte = $start; lt = $end } } }
     ) + $Extra } }
 }
 
 function Both([hashtable]$Body) {
-    [pscustomobject]@{ Old = Search $OldUrl $OldIndex $Body; New = Search $NewUrl $NewIndex $Body }
+    [pscustomobject]@{ Old = Search $OldUrl $OldIndex $Body $OldService; New = Search $NewUrl $NewIndex $Body $Service }
 }
 
 function Report([string]$Title, [hashtable]$Old, [hashtable]$New, [scriptblock]$Same = { param($key, $a, $b) $a -eq $b }) {
@@ -89,13 +98,31 @@ function Buckets($Aggregation, [scriptblock]$Value) {
     $map
 }
 
+function Sorted($Value) {
+    # The same value with every object's keys sorted: Filebeat doesn't keep key order, so two copies of one
+    # event can list their fields differently.
+    if ($Value -is [System.Management.Automation.PSCustomObject]) {
+        $sorted = [ordered]@{}
+        foreach ($p in ($Value.PSObject.Properties | Sort-Object Name)) { $sorted[$p.Name] = Sorted $p.Value }
+        return $sorted
+    }
+    if ($Value -is [System.Collections.IList]) { return , @($Value | ForEach-Object { Sorted $_ }) }
+    $Value
+}
+
+function Comparable($Source) {
+    # An event as JSON with sorted keys and without Filebeat's agent field, whose IDs differ between the old and
+    # the new Filebeat.
+    Sorted ($Source | Select-Object -Property * -ExcludeProperty agent) | ConvertTo-Json -Depth 30 -Compress
+}
+
 function Within([double]$a, [double]$b) {
     if ($a -eq $b) { return $true }
     [math]::Abs($a - $b) -le $DurationTolerance * [math]::Max([math]::Abs($a), [math]::Abs($b))
 }
 
 try {
-    Write-Host "Comparing service.name '$Service': $OldUrl/$OldIndex (old) vs $NewUrl/$NewIndex (new)"
+    Write-Host "Comparing service.name '$OldService' in $OldUrl/$OldIndex (old) with '$Service' in $NewUrl/$NewIndex (new)"
     Write-Host "Window: $start to $end (UTC)"
 
     # 1. Events per day and action.
@@ -105,8 +132,8 @@ try {
     $totals = @{ Old = $perDay.Old.hits.total.value; New = $perDay.New.hits.total.value }
     Write-Host ("Events: {0} old, {1} new" -f $totals.Old, $totals.New)
     if ($perDay.Old.hits.total.relation -eq "gte" -or $perDay.New.hits.total.relation -eq "gte") {
-        $exact = @{ Old = (Search $OldUrl $OldIndex @{ query = (Window) } "_count").count
-                    New = (Search $NewUrl $NewIndex @{ query = (Window) } "_count").count }
+        $exact = @{ Old = (Search $OldUrl $OldIndex @{ query = (Window) } $OldService "_count").count
+                    New = (Search $NewUrl $NewIndex @{ query = (Window) } $Service "_count").count }
         Write-Host ("Exact counts: {0} old, {1} new" -f $exact.Old, $exact.New)
     }
     Report "Events per day and action" (Buckets $perDay.Old.aggregations.day { param($b) $b.doc_count }) `
@@ -156,16 +183,18 @@ try {
 
     # 4. Sample events, compared field by field.
     $sample = Search $OldUrl $OldIndex @{ size = $Samples; query = @{ function_score = @{
-        query = (Window); random_score = @{ seed = 42; field = "_seq_no" } } } }
+        query = (Window); random_score = @{ seed = 42; field = "_seq_no" } } } } $OldService
     $missing, $changed = 0, 0
     foreach ($hit in $sample.hits.hits) {
         $doc = $hit._source
         $find = @(@{ term = @{ "@timestamp" = $doc.'@timestamp' } }, @{ term = @{ "event.action" = $doc.event.action } })
         if ($doc.app.run_id) { $find += @{ term = @{ "app.run_id" = $doc.app.run_id } } }
         if ($doc.message) { $find += @{ match_phrase = @{ message = $doc.message } } }
-        $match = Search $NewUrl $NewIndex @{ size = 5; query = @{ bool = @{ filter = $find } } }
-        $want = $doc | ConvertTo-Json -Depth 30 -Compress
-        $same = @($match.hits.hits | Where-Object { ($_._source | ConvertTo-Json -Depth 30 -Compress) -eq $want })
+        $find += @{ term = @{ "service.name" = $ServiceSlot } }
+        $match = Search $NewUrl $NewIndex @{ size = 5; query = @{ bool = @{ filter = $find } } } $Service
+        $doc.service.name = $Service   # the rename Filebeat applies on the way in
+        $want = Comparable $doc
+        $same = @($match.hits.hits | Where-Object { (Comparable $_._source) -eq $want })
         if (-not $match.hits.hits) {
             $missing++
             Write-Host "  MISSING  $($doc.'@timestamp')  $($doc.event.action)  $($doc.message)"

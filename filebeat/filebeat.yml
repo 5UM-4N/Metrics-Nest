@@ -27,6 +27,18 @@ filebeat.inputs:
           fields: ["agent", "input", "log.file", "log.offset"]
           ignore_missing: true
 
+# service.name is the app's repo name (docs/reference/event-schema.md). Apps that still write an older name are
+# renamed here, at ingest, until they write their repo name themselves; then their line can go.
+processors:
+  - if:
+      equals:
+        service.name: "youtube-automation"      # RUDRA's name from before its rename
+    then:
+      - add_fields:
+          target: service
+          fields:
+            name: "Project-Rudra"
+
 output.elasticsearch:
   hosts: ["${ES_HOSTS}"]
   api_key: "${ES_API_KEY}"

@@ -19,7 +19,7 @@ example app is called `my-app`.
 This part happens in the app's own repo.
 
 1. **Write ECS events, one JSON document per line.** The simplest way is to copy RUDRA's `core/events.py` and
-   `ops/run/run_log.py`. Set `SERVICE_NAME = "my-app"`.
+   `ops/run/run_log.py`. Set `SERVICE_NAME` to the repo name, for example `"My-App"`.
 2. **Name the file `<something>events.jsonl`.** Filebeat reads `*events.jsonl*`, which includes rotated copies.
    Rotate at midnight. Give each process its own file, because two processes rotating one file conflict on Windows.
 3. **Only use mapped fields.** See [Event schema](../reference/event-schema.md). Put app-specific values in the
@@ -53,7 +53,7 @@ within 10 seconds, with no config change and no restart.
    ```python
    from kibana.common import App, count, dashboard, per_day, terms
 
-   APP = App("my-app", "My App")     # service.name, and the title prefix
+   APP = App("My-App", "My App")     # service.name (the repo name), and the title prefix
    NDJSON = "my-app.ndjson"
    LOG_FOLDER = "My-App"             # its logs: <App Logs root>/My-App/Logs
 

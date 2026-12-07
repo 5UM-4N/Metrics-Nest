@@ -4,13 +4,14 @@ One Elasticsearch, Kibana, and Filebeat setup for every app on this host. Each a
 Schema (ECS) events to its own `*events.jsonl` files. Filebeat ships them all to one data stream,
 `logs-apps-default`, and Kibana shows each app's dashboards, which are filtered by `service.name`.
 
-Every app writes its logs to **`D:\Work\App Logs\<RepoName>\Logs`**, named after its repo. One Filebeat input
-reads them all, so a new app only needs its own folder there.
+Every app is named by its **repo name**: its logs go to **`D:\Work\App Logs\<RepoName>\Logs`**, and its events'
+`service.name` is `<RepoName>`. One Filebeat input reads every folder, so a new app only needs its own folder
+there. RUDRA still writes its old name, `youtube-automation`; Filebeat renames it to `Project-Rudra` at ingest.
 
 | App | `service.name` | Logs folder | Dashboards | Status |
 |---|---|---|---|---|
-| RUDRA | `youtube-automation` | `App Logs\Project-Rudra\Logs` | 7: daily operations, pipeline, models, APIs and errors, backlog, uploads, validation | Migrating from its old stack ([Migration](docs/guides/migration.md)) |
-| Phonetic Validator | `phonetic-validator` | `App Logs\Phonetic-Validator\Logs` | 2 drafted, on branch `onboarding/phonetic-validator` | Planned: the first app through [Onboarding](docs/guides/onboarding.md) |
+| RUDRA | `Project-Rudra` | `App Logs\Project-Rudra\Logs` | 7: daily operations, pipeline, models, APIs and errors, backlog, uploads, validation | Migrating from its old stack ([Migration](docs/guides/migration.md)) |
+| Phonetic Validator | `Phonetic-Validator` | `App Logs\Phonetic-Validator\Logs` | 2 drafted, on branch `onboarding/phonetic-validator` | Planned: the first app through [Onboarding](docs/guides/onboarding.md) |
 
 ## Quick start (local Docker)
 

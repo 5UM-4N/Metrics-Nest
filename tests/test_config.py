@@ -57,6 +57,17 @@ class ConfigTests(unittest.TestCase):
             ids = re.findall(r"^\s+id: (\S+)", text(*path), re.MULTILINE)
             self.assertEqual(len(ids), len(set(ids)), path)
 
+    def test_service_name_is_the_repo_name_and_matches_the_logs_folder(self):
+        for name, app in build.APPS.items():
+            self.assertEqual(app.APP.service, app.LOG_FOLDER, name)
+
+    def test_both_filebeat_configs_rename_rudras_old_service_name_to_its_repo_name(self):
+        for path in (("filebeat", "filebeat.yml"), ("stack", "filebeat.docker.yml")):
+            config = text(*path)
+            rename = config[config.index("\nprocessors:"):config.index("\noutput.")]
+            self.assertIn('service.name: "youtube-automation"', rename, path)
+            self.assertIn('name: "Project-Rudra"', rename, path)
+
     def test_every_app_names_its_logs_folder(self):
         folders = [app.LOG_FOLDER for app in build.APPS.values()]
         self.assertEqual(len(folders), len(set(folders)))
