@@ -42,7 +42,7 @@ trace. Filebeat's one input reads `*/Logs/*events.jsonl*` under the root.
 | App | Folder |
 |---|---|
 | RUDRA | `D:\Work\App Logs\Project-Rudra\Logs` |
-| Phonetic Validator (planned) | `D:\Work\App Logs\Phonetic-Validator\Logs` |
+| Phonetic Validator | `D:\Work\App Logs\Phonetic-Validator\Logs` (`log_dir` in its `config.local.json`) |
 
 ## Installed Filebeat environment
 

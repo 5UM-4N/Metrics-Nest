@@ -7,9 +7,10 @@ last_updated: 2026-12-07
 
 # Onboarding an app
 
-> **Next up:** Phonetic Validator is the first app to onboard with this guide, after RUDRA's migration. Its
-> draft dashboards are on the branch `onboarding/phonetic-validator`. It first needs to log its library
-> `lookup()` calls, which today write no events.
+> **In progress:** Phonetic Validator is the first app through this guide. Its events are on its branch
+> `refactor/logging-and-tasks` (library `lookup()` calls included), and its 3 dashboards are built here
+> (`kibana/apps/phonetic_validator.py`). Left: merge that branch, set its `log_dir`, run `setup.ps1 -App
+> phonetic-validator`, then `-Verify`.
 
 Onboarding a new app has three parts: its events, its Filebeat input, and its dashboards. In this guide the
 example app is called `my-app`.
@@ -28,7 +29,15 @@ This part happens in the app's own repo.
 4. **Add a test in the app** that compares every field it writes to a copy of this repo's
    `elasticsearch/index-template.json`. RUDRA has one in `tests/test_logging.py`.
 
-Check a line of the app's output:
+Check the app's output against the schema, then save a few real lines as this repo's test data
+(`tests/data/<app>-events.jsonl`, paths rewritten) so the slot constants in its dashboard module are tested
+against what it really writes (see `tests/test_validate_events.py`):
+
+```powershell
+python -m tools.validate_events "D:\Work\App Logs\My-App\Logs"
+```
+
+Or look at one line:
 
 ```powershell
 Get-Content "D:\Work\App Logs\My-App\Logs\my-app-events.jsonl" -Tail 1 | ConvertFrom-Json | Select-Object '@timestamp', message, @{n='service';e={$_.service.name}}
@@ -47,8 +56,8 @@ within 10 seconds, with no config change and no restart.
 
 ## 3. Give it dashboards
 
-1. Create `kibana/apps/my_app.py`, using `kibana/apps/rudra.py` as the model. The branch
-   `onboarding/phonetic-validator` has a smaller, complete example (`kibana/apps/phonetic_validator.py`):
+1. Create `kibana/apps/my_app.py`, using `kibana/apps/rudra.py` as the model, or
+   `kibana/apps/phonetic_validator.py` for a smaller one. The shape:
 
    ```python
    from kibana.common import App, count, dashboard, per_day, terms
@@ -90,7 +99,7 @@ within 10 seconds, with no config change and no restart.
 ## Checklist
 
 - [ ] The app writes `*events.jsonl` with its own `service.name`
-- [ ] The app's test checks its fields against the template
+- [ ] The app's test checks its fields against the template, and `tools.validate_events` passes on its real logs
 - [ ] The app writes to `D:\Work\App Logs\<AppName>\Logs`
 - [ ] `kibana/apps/<app>.py` written and registered in `APPS`
 - [ ] `python -m kibana.build` run, and tests pass

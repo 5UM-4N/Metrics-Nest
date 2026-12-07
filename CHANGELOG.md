@@ -6,6 +6,18 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- Phonetic Validator's 3 dashboards (`kibana/apps/phonetic_validator.py`, `kibana/objects/phonetic-validator.ndjson`):
+  Runs and words, Library lookups, and LLM, dictionaries, and errors; 30 visualizations and 5 saved searches,
+  IDs `pv-*`. Built from the events of its branch `refactor/logging-and-tasks`. Load them with
+  `setup.ps1 -App phonetic-validator`.
+- `tools/validate_events.py`: checks an app's real `*events.jsonl` files against the template and the event
+  schema (required fields, mapped fields, levels, durations, dates, metadata slots, `service.name` and its
+  Logs folder), and lists dashboard actions the files never contain.
+- Tests: the validator's rules, a sample of real Phonetic Validator events (`tests/data/`), its slot constants
+  against those events, and every visualization being on a dashboard.
+
 ### Changed
 
 - The docker stack now has security on, over plain HTTP: sign in as `elastic` / `changeme`
