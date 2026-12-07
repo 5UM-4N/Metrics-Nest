@@ -1,30 +1,23 @@
-# Filebeat inside stack/docker-compose.yml: reads each app's mounted log folder (/logs/<app>) and writes to the
-# local Elasticsearch container. For Filebeat installed directly on Windows, use filebeat/filebeat.yml instead.
-# Every input is the same except its id and path; the documents already carry service.name.
+# Filebeat inside stack/docker-compose.yml: reads every app's log folder under the mounted App Logs root
+# (/applogs/<AppName>/Logs) and writes to the local Elasticsearch container. For Filebeat installed directly on
+# Windows, use filebeat/filebeat.yml instead. The documents already carry service.name, so one input covers
+# every app: a new app only has to write into its own <AppName>\Logs folder.
 
 filebeat.inputs:
   - type: filestream
-    id: youtube-automation-events   # RUDRA; kept from its old config so Filebeat resumes where it stopped
+    id: app-logs
     paths:
-      - /logs/rudra/*events.jsonl*                 # events.jsonl, api-events.jsonl, and their rotated copies
+      - /applogs/*/Logs/*events.jsonl*     # each app's *events.jsonl and their rotated copies
     prospector.scanner.check_interval: 10s
-    parsers: &ndjson
+    parsers:
       - ndjson:
           target: ""
           overwrite_keys: true
           add_error_key: true
-    processors: &drop
+    processors:
       - drop_fields:
           fields: ["agent", "input", "log.file", "log.offset"]
           ignore_missing: true
-
-  - type: filestream
-    id: phonetic-validator-events
-    paths:
-      - /logs/phonetic-validator/*events.jsonl*    # phonetic-validator-events.jsonl and its rotated copies
-    prospector.scanner.check_interval: 10s
-    parsers: *ndjson
-    processors: *drop
 
 output.elasticsearch:
   hosts: ["http://elasticsearch:9200"]

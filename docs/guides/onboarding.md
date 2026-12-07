@@ -27,35 +27,18 @@ This part happens in the app's own repo.
 Check a line of the app's output:
 
 ```powershell
-Get-Content <log_dir>\my-app-events.jsonl -Tail 1 | ConvertFrom-Json | Select-Object '@timestamp', message, @{n='service';e={$_.service.name}}
+Get-Content "D:\Work\App Logs\My-App\Logs\my-app-events.jsonl" -Tail 1 | ConvertFrom-Json | Select-Object '@timestamp', message, @{n='service';e={$_.service.name}}
 ```
 
 ## 2. Ship its events
 
-In this repo:
+Point the app's `log_dir` at **`D:\Work\App Logs\<AppName>\Logs`**, for example `D:\Work\App Logs\My-App\Logs`.
+That's all: Filebeat's one input reads `<APP_LOGS_ROOT>/*/Logs/*events.jsonl*`, so the new folder is picked up
+within 10 seconds, with no config change and no restart.
 
-1. **`stack/.env.example`** (and your `stack/.env`): add `MY_APP_LOG_DIR=<its log folder>`.
-2. **`stack/docker-compose.yml`**: add a mount under the `filebeat` service:
-
-   ```yaml
-   - "${MY_APP_LOG_DIR:?Set MY_APP_LOG_DIR in .env}:/logs/my-app:ro"
-   ```
-
-3. **`stack/filebeat.docker.yml`** and **`filebeat/filebeat.yml`**: add an input. The paths are
-   `/logs/my-app/*events.jsonl*` and `${MY_APP_LOG_DIR}/*events.jsonl*`, respectively:
-
-   ```yaml
-   - type: filestream
-     id: my-app-events
-     paths:
-       - /logs/my-app/*events.jsonl*
-     prospector.scanner.check_interval: 10s
-     parsers: *ndjson
-     processors: *drop
-   ```
-
-The variable name must be the app's key in `kibana/build.py`, upper-cased, with `-` replaced by `_`, plus
-`_LOG_DIR`. `tests/test_config.py` checks this.
+- The last folder must be named exactly `Logs`. Inside the container, folder names are case-sensitive.
+- Use a plain folder name for `<AppName>`, without spaces, for example `My-App`.
+- Record it as `LOG_FOLDER` in the app's dashboard module (step 3).
 
 ## 3. Give it dashboards
 
@@ -66,6 +49,7 @@ The variable name must be the app's key in `kibana/build.py`, upper-cased, with 
 
    APP = App("my-app", "My App")     # service.name, and the title prefix
    NDJSON = "my-app.ndjson"
+   LOG_FOLDER = "My-App"             # its logs: <App Logs root>/My-App/Logs
 
    def visualizations():
        v = APP.visualization          # every query is limited to service.name : "my-app"
@@ -94,15 +78,14 @@ The variable name must be the app's key in `kibana/build.py`, upper-cased, with 
    .\setup.ps1 -KibanaUrl http://localhost:5601 -App my-app
    ```
 
-4. Restart Filebeat (`.\setup.ps1 -RestartFilebeat`, or `docker compose ... --profile shipper up -d` after a
-   compose change), run the app, and check with `-Verify`.
+4. Run the app, then check with `-Verify`.
 5. Add the app to the table in `README.md` and `docs/reference/dashboards.md`, and add a `CHANGELOG.md` entry.
 
 ## Checklist
 
 - [ ] The app writes `*events.jsonl` with its own `service.name`
 - [ ] The app's test checks its fields against the template
-- [ ] Log folder variable, compose mount, and both Filebeat inputs added
+- [ ] The app writes to `D:\Work\App Logs\<AppName>\Logs`
 - [ ] `kibana/apps/<app>.py` written and registered in `APPS`
 - [ ] `python -m kibana.build` run, and tests pass
 - [ ] `setup.ps1 -App <app>` run, and `-Verify` lists the app

@@ -10,6 +10,7 @@ from kibana.common import (P95, App, count, dashboard, filters, last_value, metr
 
 APP = App("youtube-automation", "RUDRA")
 NDJSON = "rudra.ndjson"
+LOG_FOLDER = "Rudra"   # its logs: <App Logs root>/Rudra/Logs
 saved_search = APP.saved_search
 
 # Where run.finish, state.*, pipeline.*, and ollama.chat put their numbers (docs/operations/logging.md).

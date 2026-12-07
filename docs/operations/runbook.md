@@ -20,15 +20,14 @@ Every app that ran in the last 24 hours should be listed.
 
 | Symptom | Cause | Fix |
 |---|---|---|
-| `-Verify` lists no events | Filebeat isn't running, or a `<APP>_LOG_DIR` is wrong | `docker logs mn-filebeat --tail 50`; check the folder holds `*events.jsonl` |
-| One app is missing from `-Verify` | Its variable, mount, or input is missing, or it hasn't run | Check `stack/.env` and the Filebeat configs, then `docker compose --profile shipper up -d` |
-| `docker compose up` stops with "Set …_LOG_DIR in .env" | A log folder variable is empty | Set it in `stack/.env` |
+| `-Verify` lists no events | Filebeat isn't running, or `APP_LOGS_ROOT` is wrong | `docker logs mn-filebeat --tail 50`; check `<root>\<AppName>\Logs` holds `*events.jsonl` |
+| One app is missing from `-Verify` | It writes somewhere else, its folder isn't named `Logs`, or it hasn't run | Set its `log_dir` to `D:\Work\App Logs\<AppName>\Logs` |
 | "container name mn-… is already in use", or port 9200 in use | The old `yta-*` stack is still running | Stop it in RUDRA's `deploy/elastic` with `docker compose --profile shipper down` (no `-v`) |
 | A field shows as unknown in Kibana | It isn't in the template (`dynamic: false`) | Add it to `elasticsearch/index-template.json`, load it, and roll over ([Development](../guides/development.md)) |
 | `mapper_parsing_exception` in the Filebeat log | A value doesn't fit its mapped type | Fix it in the app; the template's types are the contract |
 | An app's panels show another app's data | A query was built without `APP.visualization` | Use the `App` methods; `test_every_query_is_scoped_to_the_apps_service` catches this |
 | Kibana import fails with errors | A malformed object, or an unreachable Kibana | Run the tests; the warnings name the failing object |
-| Filebeat re-sends RUDRA's old events | Its input id changed, so the registry lost its place | Keep `id: youtube-automation-events` for RUDRA |
+| Events appear twice | Already-shipped files were copied into an app's `Logs` folder | Don't copy old `*events.jsonl*` files there; delete the duplicates by `app.run_id` if needed |
 
 ## Maintenance
 

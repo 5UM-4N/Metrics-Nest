@@ -15,8 +15,8 @@ last_updated: 2026-12-07
 
 ## Fresh install (local Docker)
 
-1. **Configure.** Copy `stack/.env.example` to `stack/.env`. Set each app's `<APP>_LOG_DIR` to the folder
-   holding that app's `*events.jsonl` files.
+1. **Configure.** Copy `stack/.env.example` to `stack/.env`. `APP_LOGS_ROOT` is `D:\Work\App Logs`, where
+   every app writes to its own `<AppName>\Logs` folder.
 
    ```powershell
    Copy-Item stack\.env.example stack\.env
@@ -62,7 +62,7 @@ last_updated: 2026-12-07
 
 Use this when Filebeat runs on the host instead of in Docker, for example against a shared Elasticsearch.
 
-1. Set these environment variables for the Filebeat service: each `<APP>_LOG_DIR`, `ES_HOSTS`, and
+1. Set these environment variables for the Filebeat service: `APP_LOGS_ROOT`, `ES_HOSTS`, and
    `ES_API_KEY`. The key needs write access to `logs-apps-*`.
 2. Install the config and restart Filebeat from an administrator PowerShell. The old config is kept as `.bak`.
 
@@ -73,16 +73,27 @@ Use this when Filebeat runs on the host instead of in Docker, for example agains
 ## Migrate from RUDRA's stack
 
 RUDRA's `deploy/elastic` stack runs containers `yta-elasticsearch`, `yta-kibana`, and `yta-filebeat`. This
-stack uses the same Docker volumes, so the events and Filebeat's read positions carry over.
+stack uses the same Docker volumes, so the indexed events carry over.
 
-1. Stop the old stack, keeping its volumes. Run this in RUDRA's `deploy/elastic` folder, and **don't** add `-v`:
+1. **Move each app's logs under the App Logs root.** Set `log_dir` in each app's config (in its own repo):
+
+   | App | Old `log_dir` | New `log_dir` |
+   |---|---|---|
+   | RUDRA | `D:\Work\Orgs\shiva-vashi\YouTube content\logs` | `D:\Work\App Logs\Rudra\Logs` |
+   | Phonetic Validator | `logs` (in its repo) | `D:\Work\App Logs\Phonetic-Validator\Logs` |
+
+   **Don't copy the old `*events.jsonl*` files** into the new folders. RUDRA's were already shipped, and
+   copying them would ship them again. Phonetic Validator's old files were never shipped, so copy them only if
+   you want their history in Kibana. RUDRA's `tasks.json` and `tasks.lock` live in its `log_dir` too: move
+   `tasks.json` to keep the task history.
+
+2. **Stop the old stack, keeping its volumes.** Run this in RUDRA's `deploy/elastic` folder, and **don't** add `-v`:
 
    ```powershell
    docker compose --profile shipper down
    ```
 
-2. Set `RUDRA_LOG_DIR` in `stack/.env` to the old `.env`'s `YTA_LOG_DIR`. Set `PHONETIC_VALIDATOR_LOG_DIR` too.
-3. Follow steps 2 to 5 of [Fresh install](#fresh-install-local-docker).
+3. Follow steps 1 to 5 of [Fresh install](#fresh-install-local-docker).
 
 After the migration:
 
@@ -90,8 +101,8 @@ After the migration:
   policy deletes them at 90 days. The data view **All apps events** shows both.
 - The RUDRA dashboards are updated in place, because they keep their IDs. They now use the new data view.
 - The old data view **RUDRA events** stays in Kibana, unused. You can delete it in **Stack Management › Data views**.
-- Filebeat resumes RUDRA's files where it stopped, because the input keeps the id `youtube-automation-events`.
-  Phonetic Validator's files are read from the start, and that's expected: none of them were shipped before.
+- Events RUDRA writes between steps 1 and 2 go only to the new folder, and they're shipped once the new
+  Filebeat starts. Nothing is lost.
 
 ## Update after a change to this repo
 

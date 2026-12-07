@@ -35,7 +35,7 @@ flowchart LR
 | Piece | Owned by | Location |
 |---|---|---|
 | Writing events in the ECS schema | Each app | The app's repo (for example its `core/events.py`) |
-| Log folder and file rotation | Each app | The app's config (`log_dir`) |
+| Writing to `<App Logs root>\<AppName>\Logs`, and file rotation | Each app | The app's config (`log_dir`) |
 | Filebeat inputs | Metrics-Nest | `filebeat/filebeat.yml`, `stack/filebeat.docker.yml` |
 | Index template, ILM policy | Metrics-Nest | `elasticsearch/` |
 | Data view, visualizations, dashboards | Metrics-Nest | `kibana/` |
@@ -56,8 +56,7 @@ flowchart TB
     end
     V1[("volume esdata")] --- ESC
     V2[("volume filebeatdata")] --- FBC
-    L1["RUDRA_LOG_DIR"] -->|"read-only /logs/rudra"| FBC
-    L2["PHONETIC_VALIDATOR_LOG_DIR"] -->|"read-only /logs/phonetic-validator"| FBC
+    L["D:\\Work\\App Logs<br/>Rudra\\Logs, Phonetic-Validator\\Logs, ..."] -->|"read-only /applogs"| FBC
 ```
 
 ## Decisions
@@ -78,10 +77,20 @@ flowchart TB
   stack already holds up to 90 days of events.
 - **Decision:** New names are generic: `logs-apps-*`, `apps-events`, `apps-events-90d`, and `mn-*`
   containers. The data view also covers `logs-youtube_automation-*`. The Docker volumes keep their old names,
-  and RUDRA's Filebeat input keeps its id `youtube-automation-events`.
-- **Consequences:** Old events stay searchable until they age out. Filebeat resumes where RUDRA's stopped, so
-  nothing is shipped twice. Once the old stream is empty, `logs-youtube_automation-*` can be dropped from the
+  and the data view keeps RUDRA's old stream in view.
+- **Consequences:** Old events stay searchable until they age out. Once the old stream is empty, `logs-youtube_automation-*` can be dropped from the
   data view.
+
+### ADR-005: One logs root, one folder per app
+
+- **Status:** Accepted
+- **Context:** Each app kept its logs in its own place (RUDRA in `YouTube content\logs`), so every new app
+  needed its own Filebeat input, mount, and variable.
+- **Decision:** Every app writes to `D:\Work\App Logs\<AppName>\Logs`. Filebeat has one input,
+  `<root>/*/Logs/*events.jsonl*`, and the stack mounts the root once.
+- **Consequences:** Onboarding needs no Filebeat or compose change. `service.name`, not the folder, says which
+  app an event is from. Folder names are matched case-sensitively inside the container, so the folder must be
+  `Logs`.
 
 ### ADR-003: Dashboards built from Python, committed as NDJSON
 

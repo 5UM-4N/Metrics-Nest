@@ -15,6 +15,7 @@ convenient.
 
 | Change | Why |
 |---|---|
+| `log_dir` → `D:\Work\App Logs\Rudra\Logs` (from `YouTube content\logs`); move `tasks.json` there too | Every app's logs live under one root that Filebeat reads ([Setup › Migrate](../guides/setup.md#migrate-from-rudras-stack)) |
 | Stop the old stack before starting this one: `docker compose --profile shipper down` in `deploy/elastic`, without `-v` | Both stacks use ports 9200 and 5601; this one reuses the old volumes |
 | Remove `deploy/elastic/` and `tests/test_kibana_objects.py` | They now live here (`kibana/`, `tests/`) |
 | Keep a copy of `index-template.json` for `tests/test_logging.py`, for example at `tests/data/index-template.json`, and point the test at it | The test reads the template from `deploy/elastic/` today |
@@ -26,7 +27,8 @@ convenient.
 
 | Change | Why |
 |---|---|
-| `docs/operations/monitoring.md`: replace "Shipping to Elasticsearch" with a pointer to Metrics-Nest, and list the dashboards | Its log folder has its own Filebeat input now, so there's no need to share RUDRA's log folder |
+| `log_dir` → `D:\Work\App Logs\Phonetic-Validator\Logs` (from `logs` in the repo) | Every app's logs live under one root that Filebeat reads |
+| `docs/operations/monitoring.md`: replace "Shipping to Elasticsearch" with a pointer to Metrics-Nest, and list the dashboards | Its logs are shipped from `App Logs\Phonetic-Validator\Logs`; there's no need to share RUDRA's log folder |
 | `tests/test_logging.py`: read the template from a local copy rather than RUDRA's repo | Metrics-Nest is the source; the copy keeps CI self-contained |
 | `run.finish` metadata: put `errors` and `exit_code` first, or drop `skipped` | A validate run has 11 keys, so `exit_code` is dropped. The dashboards use `event.outcome` until then |
 | `docs/architecture/09-decisions.md`, `11-risks.md`: name Metrics-Nest as the source of the template | |

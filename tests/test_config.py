@@ -33,22 +33,18 @@ class ConfigTests(unittest.TestCase):
         for path in (("filebeat", "filebeat.yml"), ("stack", "filebeat.docker.yml")):
             self.assertIn(f'index: "{STREAM}"', text(*path), path)
 
-    def test_every_app_has_a_filebeat_input_and_a_compose_mount(self):
-        compose = text("stack", "docker-compose.yml")
-        host, docker = input_paths(text("filebeat", "filebeat.yml")), input_paths(text("stack", "filebeat.docker.yml"))
-        self.assertEqual(len(host), len(build.APPS))
-        for name in build.APPS:
-            variable = name.upper().replace("-", "_") + "_LOG_DIR"
-            self.assertIn(f"${{{variable}}}/*events.jsonl*", host, name)
-            self.assertIn(f"/logs/{name}/*events.jsonl*", docker, name)
-            self.assertIn(f":/logs/{name}:ro", compose, name)
-            self.assertIn(f"{variable}=", text("stack", ".env.example"), name)
+    def test_one_input_reads_every_apps_logs_folder_under_the_app_logs_root(self):
+        # Every app writes to <App Logs root>\<AppName>\Logs, so a new app needs no Filebeat change.
+        self.assertEqual(input_paths(text("filebeat", "filebeat.yml")), ["${APP_LOGS_ROOT}/*/Logs/*events.jsonl*"])
+        self.assertEqual(input_paths(text("stack", "filebeat.docker.yml")), ["/applogs/*/Logs/*events.jsonl*"])
+        self.assertIn(":/applogs:ro", text("stack", "docker-compose.yml"))
+        self.assertIn("APP_LOGS_ROOT=D:\\Work\\App Logs", text("stack", ".env.example"))
 
-    def test_filebeat_input_ids_are_unique(self):
-        for path in (("filebeat", "filebeat.yml"), ("stack", "filebeat.docker.yml")):
-            ids = re.findall(r"^\s+id: (\S+)", text(*path), re.MULTILINE)
-            self.assertEqual(len(ids), len(set(ids)), path)
-            self.assertEqual(len(ids), len(build.APPS), path)
+    def test_every_app_names_its_logs_folder(self):
+        folders = [app.LOG_FOLDER for app in build.APPS.values()]
+        self.assertEqual(len(folders), len(set(folders)))
+        for folder in folders:
+            self.assertRegex(folder, r"^[A-Za-z0-9][\w.-]*$")   # a plain folder name, no path separators
 
     def test_setup_imports_every_apps_objects(self):
         setup = text("setup.ps1")

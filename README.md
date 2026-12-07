@@ -4,16 +4,19 @@ One Elasticsearch, Kibana, and Filebeat setup for every app on this host. Each a
 Schema (ECS) events to its own `*events.jsonl` files. Filebeat ships them all to one data stream,
 `logs-apps-default`, and Kibana shows each app's dashboards, which are filtered by `service.name`.
 
-| App | `service.name` | Dashboards |
-|---|---|---|
-| RUDRA | `youtube-automation` | 7: daily operations, pipeline, models, APIs and errors, backlog, uploads, validation |
-| Phonetic Validator | `phonetic-validator` | 2: runs and words; LLM, dictionaries, and errors |
+Every app writes its logs to **`D:\Work\App Logs\<AppName>\Logs`**. One Filebeat input reads them all, so a
+new app only needs its own folder there.
+
+| App | `service.name` | Logs folder | Dashboards |
+|---|---|---|---|
+| RUDRA | `youtube-automation` | `App Logs\Rudra\Logs` | 7: daily operations, pipeline, models, APIs and errors, backlog, uploads, validation |
+| Phonetic Validator | `phonetic-validator` | `App Logs\Phonetic-Validator\Logs` | 2: runs and words; LLM, dictionaries, and errors |
 
 ## Quick start (local Docker)
 
 ```powershell
 cd stack
-Copy-Item .env.example .env        # then set each app's log folder in .env
+Copy-Item .env.example .env        # APP_LOGS_ROOT defaults to D:\Work\App Logs
 docker compose up -d
 cd ..
 .\setup.ps1 -ElasticUrl http://localhost:9200 -KibanaUrl http://localhost:5601

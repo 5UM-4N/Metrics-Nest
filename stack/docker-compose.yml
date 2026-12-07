@@ -49,9 +49,8 @@ services:
     command: ["filebeat", "-e", "--strict.perms=false"]
     volumes:
       - ./filebeat.docker.yml:/usr/share/filebeat/filebeat.yml:ro
-      # One read-only mount per app, at /logs/<app>. Onboarding a new app: docs/onboarding.md.
-      - "${RUDRA_LOG_DIR:?Set RUDRA_LOG_DIR in .env}:/logs/rudra:ro"
-      - "${PHONETIC_VALIDATOR_LOG_DIR:?Set PHONETIC_VALIDATOR_LOG_DIR in .env}:/logs/phonetic-validator:ro"
+      # Every app's logs, as <AppName>/Logs under one root (docs/guides/onboarding.md).
+      - "${APP_LOGS_ROOT:-D:\\Work\\App Logs}:/applogs:ro"
       - filebeatdata:/usr/share/filebeat/data   # remembers how far each file was read
     depends_on:
       elasticsearch:

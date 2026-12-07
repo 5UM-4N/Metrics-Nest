@@ -10,6 +10,7 @@ from kibana.common import P95, App, count, dashboard, metric, per_day, percentil
 
 APP = App("phonetic-validator", "Phonetic Validator")
 NDJSON = "phonetic-validator.ndjson"
+LOG_FOLDER = "Phonetic-Validator"   # its logs: <App Logs root>/Phonetic-Validator/Logs
 
 # item.result, one per word: status, confidence, respelling, iast, sources, candidates, picked_by, changed.
 WORD_STATUS = "app.metadataKey1Value"

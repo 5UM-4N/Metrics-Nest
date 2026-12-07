@@ -24,16 +24,25 @@ last_updated: 2026-12-07
 |---|---|---|
 | `ELASTIC_VERSION` | `8.15.3` | Version of all three containers |
 | `ES_HEAP` | `1g` | Elasticsearch heap |
-| `RUDRA_LOG_DIR` | none | RUDRA's `<output_root>\logs` |
-| `PHONETIC_VALIDATOR_LOG_DIR` | none | Phonetic Validator's `log_dir` |
+| `APP_LOGS_ROOT` | `D:\Work\App Logs` | The root of every app's logs, mounted read-only at `/applogs` |
 
-Each app adds a `<APP>_LOG_DIR` variable ([Onboarding](../guides/onboarding.md)). The `.env` file is git-ignored.
+The `.env` file is git-ignored.
+
+## Log folders
+
+Every app writes to `<APP_LOGS_ROOT>\<AppName>\Logs`. Filebeat's one input reads `*/Logs/*events.jsonl*`
+under the root.
+
+| App | Folder |
+|---|---|
+| RUDRA | `D:\Work\App Logs\Rudra\Logs` |
+| Phonetic Validator | `D:\Work\App Logs\Phonetic-Validator\Logs` |
 
 ## Installed Filebeat environment
 
 | Variable | Example |
 |---|---|
-| `<APP>_LOG_DIR` | One per app, as above |
+| `APP_LOGS_ROOT` | `D:\Work\App Logs` |
 | `ES_HOSTS` | `https://localhost:9200` |
 | `ES_API_KEY` | `id:key`, with write access to `logs-apps-*` |
 

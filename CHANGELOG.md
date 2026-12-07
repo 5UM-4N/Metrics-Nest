@@ -6,6 +6,14 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- Every app now writes its logs to `D:\Work\App Logs\<AppName>\Logs` (`APP_LOGS_ROOT` in `stack/.env`). One
+  Filebeat input, `*/Logs/*events.jsonl*`, replaces the input, variable, and mount each app had, so a new app
+  only needs its folder. Apps record their folder as `LOG_FOLDER` (`Rudra`, `Phonetic-Validator`).
+- The migration guide moves each app's `log_dir` under the new root, and says not to copy already-shipped
+  event files.
+
 ## [0.1.0] - 2026-12-07
 
 ### Added
