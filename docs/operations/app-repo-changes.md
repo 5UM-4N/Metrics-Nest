@@ -12,12 +12,12 @@ shared template, and nothing they write depends on the index name.
 
 ## RUDRA (Project-Rudra)
 
-Nothing changes in RUDRA's repo until the cutover ([Migration](../guides/migration.md)).
+The cutover is done ([Migration](../guides/migration.md)); the rest are repo cleanups.
 
 | When | Change | Why |
 |---|---|---|
-| At the cutover | `log_dir` → `D:\Work\App Logs\Project-Rudra\Logs` (from `YouTube content\logs`); move `tasks.json` there too | Every app's logs live under one root that Filebeat reads |
-| At the cutover | Stop the old stack: `docker compose --profile shipper down` in `deploy/elastic`, without `-v` | Its volumes stay as a rollback |
+| Done 2026-12-07 | `log_dir` → `D:\Work\App Logs\Project-Rudra\Logs` in `config.local.json` (git-ignored, so no commit); `tasks.json` copied there | Every app's logs live under one root that Filebeat reads |
+| Done 2026-12-07 | Old stack stopped (`docker compose --profile shipper down`, without `-v`) | Its volumes stay as a rollback |
 | After the cleanup | Remove `deploy/elastic/` and `tests/test_kibana_objects.py` | They now live here (`kibana/`, `tests/`) |
 | After the cleanup | Keep a copy of `index-template.json` for `tests/test_logging.py`, for example at `tests/data/index-template.json`, and point the test at it | The test reads the template from `deploy/elastic/` today |
 | After the cleanup | Point `docs/operations/logging.md`, `docs/guides/kibana-local-setup.md`, `docs/guides/elastic-password.md`, `README.md`, and `docs/INDEX.md` at Metrics-Nest | Setup, Filebeat, and dashboards are documented here now |

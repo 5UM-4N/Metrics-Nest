@@ -10,12 +10,13 @@ there. RUDRA still writes its old name, `youtube-automation`; Filebeat renames i
 
 | App | `service.name` | Logs folder | Dashboards | Status |
 |---|---|---|---|---|
-| RUDRA | `Project-Rudra` | `App Logs\Project-Rudra\Logs` | 7: daily operations, pipeline, models, APIs and errors, backlog, uploads, validation | Migrating from its old stack ([Migration](docs/guides/migration.md)) |
+| RUDRA | `Project-Rudra` | `App Logs\Project-Rudra\Logs` | 7: daily operations, pipeline, models, APIs and errors, backlog, uploads, validation | Live since 2026-12-07 ([Migration](docs/guides/migration.md); old stack's volumes kept until cleanup) |
 | Phonetic Validator | `Phonetic-Validator` | `App Logs\Phonetic-Validator\Logs` | 2 drafted, on branch `onboarding/phonetic-validator` | Planned: the first app through [Onboarding](docs/guides/onboarding.md) |
 
 ## Quick start (local Docker)
 
-The stack runs on ports **9201** (Elasticsearch) and **5602** (Kibana), beside RUDRA's old stack on 9200 / 5601.
+The stack runs on ports **9201** (Elasticsearch) and **5602** (Kibana). RUDRA's old stack (9200 / 5601) is
+stopped; those ports can be taken over at [cleanup](docs/guides/migration.md#5-clean-up).
 
 ```powershell
 Copy-Item stack\.env.example stack\.env

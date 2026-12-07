@@ -6,6 +6,14 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Migration
+
+- RUDRA cut over on 2026-12-07. The replay matched the 18,794 lines of its event files exactly; the old
+  cluster held 1,250 duplicate events (Nov 21 and 22). RUDRA's `log_dir` is now
+  `D:\Work\App Logs\Project-Rudra\Logs`, the old stack is stopped with its volumes kept, and the new
+  Filebeat no longer reads the old folder. A dry run (`--backup-state --dry-run`) was indexed end to end.
+- The migration guide names RUDRA's `config.local.json`, not `config.json`, for `log_dir`.
+
 ### Added
 
 - `service.name` is the app's repo name. Both Filebeat configs rename RUDRA's `youtube-automation` to

@@ -7,6 +7,11 @@ last_updated: 2026-12-07
 
 # Migrating RUDRA from its old stack
 
+> **Status: cut over on 2026-12-07.** The replay matched RUDRA's 18,794 logged events exactly; the old
+> cluster's 1,250 extra events were duplicates of Nov 21 and 22. RUDRA now writes to
+> `D:\Work\App Logs\Project-Rudra\Logs`. The old stack is stopped and its volumes are kept for rollback;
+> [step 5](#5-clean-up) is still to do.
+
 RUDRA's old stack (`deploy/elastic` in its repo: `yta-elasticsearch`, `yta-kibana`, `yta-filebeat` on ports
 9200 and 5601) keeps running, untouched, until you cut over. Metrics-Nest runs beside it, rebuilds the same
 history from RUDRA's log files, and you compare the two before switching.
@@ -103,7 +108,8 @@ Repeat until the differences are all explained.
 
 ## 4. Cut over
 
-1. **Move RUDRA's logs to the App Logs root.** In RUDRA's `config.json`, set `log_dir` to
+1. **Move RUDRA's logs to the App Logs root.** In RUDRA's `config.local.json` (this machine's settings,
+   git-ignored), set `log_dir` to
    `D:\Work\App Logs\Project-Rudra\Logs`, and move `tasks.json` there to keep the task history. Don't copy
    `events.jsonl*` files: they're already in the new cluster.
 
