@@ -94,6 +94,7 @@ Options: `-Days 7` for a shorter window, `-Samples 300` for a bigger sample, `-S
 | The oldest day is short or missing in the new cluster | The old cluster still holds events whose files RUDRA already deleted (both keep 90 days, but they count from different moments) | Expected at the edge of the window; compare with `-Days 85` |
 | Today is short | The replay hasn't caught up, or RUDRA is running | Wait, or raise `-LagMinutes` |
 | New has more events on some days | Events the old Filebeat failed to index (mapping errors) were indexed this time, or a file was rotated twice | Look at that day's actions; check the old Filebeat's log for `mapper_parsing_exception` |
+| Old has more events on some days, often exactly twice as many | The old Filebeat shipped those files twice, for example after a config change; the old cluster holds duplicates | Count the lines in the event files: `(Get-ChildItem <folder> -Filter events.jsonl* \| Get-Content \| Measure-Object -Line).Lines`. If it equals the new count, the new cluster is right. Seen on 2026-12-07: Nov 21 and 22 doubled in the old cluster; the new one matched the files' 18,794 lines exactly |
 | A day is missing entirely in the new cluster | Its `events.jsonl.<date>` file is gone | Expected only past 90 days |
 | Field types differ | The old template and `elasticsearch/index-template.json` drifted | Fix the template here; reload and roll over |
 | Sample events `CHANGED` | A field was rewritten on one side | Run `-Samples 10` and compare the two documents by hand |
