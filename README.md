@@ -10,7 +10,7 @@ there. RUDRA still writes its old name, `youtube-automation`; Filebeat renames i
 
 | App | `service.name` | Logs folder | Dashboards | Status |
 |---|---|---|---|---|
-| RUDRA | `Project-Rudra` | `App Logs\Project-Rudra\Logs` | 7: daily operations, pipeline, models, APIs and errors, backlog, uploads, validation | Live since 2026-12-07 ([Migration](docs/guides/migration.md); old stack's volumes kept until cleanup) |
+| RUDRA | `Project-Rudra` | `App Logs\Project-Rudra\Logs` | 7: daily operations, pipeline, models, APIs and errors, backlog, uploads, validation | Live since 2026-12-07 ([Migration](docs/guides/migration.md); old stack removed) |
 | Phonetic Validator | `Phonetic-Validator` | `App Logs\Phonetic-Validator\Logs` | 2 drafted, on branch `onboarding/phonetic-validator` | Planned: the first app through [Onboarding](docs/guides/onboarding.md) |
 
 ## Quick start (local Docker)

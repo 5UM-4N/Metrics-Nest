@@ -8,6 +8,7 @@ All notable changes to this project are documented here. The format follows
 
 ### Migration
 
+- RUDRA's old stack volumes (`youtube-automation-elastic_esdata`, `_filebeatdata`) deleted on 2026-12-07.
 - RUDRA cut over on 2026-12-07. The replay matched the 18,794 lines of its event files exactly; the old
   cluster held 1,250 duplicate events (Nov 21 and 22). RUDRA's `log_dir` is now
   `D:\Work\App Logs\Project-Rudra\Logs`, the old stack is stopped with its volumes kept, and the new

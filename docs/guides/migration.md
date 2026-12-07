@@ -9,8 +9,8 @@ last_updated: 2026-12-07
 
 > **Status: cut over on 2026-12-07.** The replay matched RUDRA's 18,794 logged events exactly; the old
 > cluster's 1,250 extra events were duplicates of Nov 21 and 22. RUDRA now writes to
-> `D:\Work\App Logs\Project-Rudra\Logs`. The old stack is stopped and its volumes are kept for rollback;
-> [step 5](#5-clean-up) is still to do.
+> `D:\Work\App Logs\Project-Rudra\Logs`. The old stack is stopped and its volumes were deleted on 2026-12-07,
+> so there is no rollback to the old cluster. Moving to ports 9200 / 5601 ([step 5](#5-clean-up)) is optional.
 
 RUDRA's old stack (`deploy/elastic` in its repo: `yta-elasticsearch`, `yta-kibana`, `yta-filebeat` on ports
 9200 and 5601) keeps running, untouched, until you cut over. Metrics-Nest runs beside it, rebuilds the same
