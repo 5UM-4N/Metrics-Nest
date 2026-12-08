@@ -1,0 +1,48 @@
+name: Bug report
+description: Something in the stack, setup or dashboards fails or shows wrong data.
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: dropdown
+    id: part
+    attributes:
+      label: Part
+      options:
+        - Docker stack (stack/)
+        - Filebeat
+        - Index template or ILM policy
+        - Kibana dashboards
+        - setup.ps1
+        - compare.ps1
+        - tools/validate_events.py
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you saw, and what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: The exact commands you ran. Leave out passwords.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Error output
+      description: Script output, or the relevant Elasticsearch, Kibana or Filebeat log lines.
+      render: text
+  - type: input
+    id: env
+    attributes:
+      label: OS, Docker and Elastic versions
+      placeholder: Windows 11, Docker Desktop 4.x, Elastic 8.x
+    validations:
+      required: true

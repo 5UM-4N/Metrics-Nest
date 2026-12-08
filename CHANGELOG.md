@@ -8,6 +8,10 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- Issue forms in `.github/ISSUE_TEMPLATE/` (Bug report with the part of the stack, Feature request; blank issues
+  off, docs linked) and a `CONTRIBUTING.md` with setup, reporting issues, `good first issue` tasks and the
+  pull request steps.
+
 - Phonetic · Word journeys and batch files dashboard (`pv-dashboard-journeys`): each input file's batch
   (time, words, review, stages, word results) and each word end to end by `trace.id` (slowest words, time by
   step). 9 visualizations and the saved search One batch file.
