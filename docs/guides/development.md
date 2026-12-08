@@ -1,6 +1,6 @@
 ---
 title: Development
-last_updated: 2026-12-07
+last_updated: 2026-12-08
 ---
 
 [Docs](../INDEX.md) › Guides › Development
@@ -64,3 +64,14 @@ curl.exe -s -u elastic:changeme -X POST http://localhost:9201/_index_template/_s
 | `tests/test_config.py` | Template, policy, and stream names agree; every app has a variable, mount, and both Filebeat inputs |
 
 The tests need only the standard library.
+
+## CI and releases
+
+| Workflow | Runs on | Does |
+|---|---|---|
+| `.github/workflows/build-and-test.yml` | Push and PR to `main`, manual | Rebuilds `kibana/objects/` and fails if it differs from the commit, runs the tests (results as a check and a PR comment), and runs PSScriptAnalyzer on the `.ps1` files (errors only) |
+| `.github/workflows/release.yml` | Manual (Actions > Create Release) | Checks the version (`1.2.3`, or `1.2.3-rc.1` with pre-release ticked) and that its tag is new, runs Build and Test, then tags `main` as `v<version>` with the CHANGELOG section as notes and the NDJSON files attached |
+| `.github/dependabot.yml` | Every two months | One PR updating the GitHub Actions |
+
+Before a release, rename `## [Unreleased]` in `CHANGELOG.md` to `## [<version>] - <date>`; otherwise the
+Unreleased section is used as the notes.

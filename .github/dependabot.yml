@@ -1,0 +1,17 @@
+version: 2
+
+# The project has no pip dependencies (the builder and tests are standard-library only), so only GitHub Actions
+# are updated: one pull request every two months, 06:00 New York time on the 1st of January, March, May, July,
+# September, and November.
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: cron
+      cronjob: "0 6 1 */2 *"
+      timezone: America/New_York
+    groups:
+      github-actions:
+        patterns: ["*"]
+    commit-message:
+      prefix: "deps"

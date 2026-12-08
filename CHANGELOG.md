@@ -8,6 +8,11 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- GitHub Actions (adapted from Project-Rudra's, for a main-only repo): `build-and-test.yml` rebuilds the Kibana
+  objects and fails if the committed NDJSON is stale, runs the tests with a results check and PR comment, and
+  checks `setup.ps1` / `compare.ps1` with PSScriptAnalyzer (errors only); `release.yml` tags `main` from a
+  Semantic Version, uses the CHANGELOG section as notes, and attaches `kibana/objects/*.ndjson`;
+  `dependabot.yml` updates the actions every two months.
 - Issue forms in `.github/ISSUE_TEMPLATE/` (Bug report with the part of the stack, Feature request; blank issues
   off, docs linked) and a `CONTRIBUTING.md` with setup, reporting issues, `good first issue` tasks and the
   pull request steps.
