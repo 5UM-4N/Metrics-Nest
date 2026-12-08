@@ -8,6 +8,9 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- Phonetic · Word journeys and batch files dashboard (`pv-dashboard-journeys`): each input file's batch
+  (time, words, review, stages, word results) and each word end to end by `trace.id` (slowest words, time by
+  step). 9 visualizations and the saved search One batch file.
 - Phonetic Validator's 3 dashboards (`kibana/apps/phonetic_validator.py`, `kibana/objects/phonetic-validator.ndjson`):
   Runs and words, Library lookups, and LLM, dictionaries, and errors; 30 visualizations and 5 saved searches,
   IDs `pv-*`. Built from the events of its branch `refactor/logging-and-tasks`. Load them with

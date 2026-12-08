@@ -1,6 +1,6 @@
 ---
 title: Dashboards
-last_updated: 2026-12-07
+last_updated: 2026-12-08
 ---
 
 [Docs](../INDEX.md) › Reference › Dashboards
@@ -41,8 +41,9 @@ its commands (`python main.py ...`) and library sessions, where another app call
 | Phonetic · Runs and words | 30 days | Failed runs, runs by command and exit code, words by status and confidence, generated / review / LLM counts per run, agreeing sources, changed words, words for review |
 | Phonetic · Library lookups | 30 days | Lookups per day by calling app, lookup time, status, sessions per app, most looked-up words |
 | Phonetic · LLM, dictionaries, and errors | 30 days | Time per word step, why steps were skipped, LLM source answers, LLM latency, tokens, speed, load time and prompt versions, dictionary builds, failures, warnings, busy skips, one word's journey |
+| Phonetic · Word journeys and batch files | 30 days | Batch files processed; per batch (`app.batch_id`, input file in `app.channel`): time, words, words for review; batch time and words per day by file; time per batch stage; word results by file; slowest words end to end (a word's `step.*` times summed per `trace.id` and run); word time per day by step; average step time |
 
-Saved searches: Runs, Words for review, Library lookups, Errors and warnings, and One word's journey.
+Saved searches: Runs, Words for review, Library lookups, Errors and warnings, One word's journey, and One batch file (paste an `app.batch_id`).
 
 Exit codes are matched on the `run.finish` message (`... exit code N`), not read from a metadata slot: the
 slot `exit_code` lands in depends on the command (10 for a validate run, 3 for `--learn`). The step panels

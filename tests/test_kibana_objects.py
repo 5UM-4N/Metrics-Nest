@@ -182,14 +182,14 @@ class AppObjectTests(unittest.TestCase):
                   for kind in ("index-pattern", "visualization", "search", "dashboard")}
         self.assertEqual(counts, {"index-pattern": 1, "visualization": 61, "search": 9, "dashboard": 7})
 
-    def test_phonetic_validator_has_its_three_dashboards(self):
+    def test_phonetic_validator_has_its_four_dashboards(self):
         objects = build.saved_objects(build.APPS["phonetic-validator"])
         counts = {kind: sum(o["type"] == kind for o in objects)
                   for kind in ("index-pattern", "visualization", "search", "dashboard")}
-        self.assertEqual(counts, {"index-pattern": 1, "visualization": 30, "search": 5, "dashboard": 3})
+        self.assertEqual(counts, {"index-pattern": 1, "visualization": 39, "search": 6, "dashboard": 4})
         self.assertEqual(sorted(o["attributes"]["title"] for o in objects if o["type"] == "dashboard"),
                          ["Phonetic · LLM, dictionaries, and errors", "Phonetic · Library lookups",
-                          "Phonetic · Runs and words"])
+                          "Phonetic · Runs and words", "Phonetic · Word journeys and batch files"])
 
     def test_every_visualization_is_on_a_dashboard(self):
         # Saved searches may stand alone in Discover (RUDRA · Runs); a visualization no dashboard shows is dead code.

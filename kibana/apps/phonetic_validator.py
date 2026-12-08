@@ -1,4 +1,4 @@
-"""Phonetic Validator (service.name Phonetic-Validator, its repo name): 3 dashboards, built the same way as
+"""Phonetic Validator (service.name Phonetic-Validator, its repo name): 4 dashboards, built the same way as
 RUDRA's (kibana/apps/rudra.py).
 
 Its events are catalogued in Phonetic-Validator's docs/operations/monitoring.md (Events). Two kinds of process
@@ -50,6 +50,8 @@ LLM_LOAD_MS = "app.metadataKey5Value.num"
 PROMPT_VERSION = "app.metadataKey7Value"
 HEADWORDS = "app.metadataKey1Value.num"     # dictionary.build: headwords
 CLIENT = "app.channel"                      # a library session's calling app (lookup.result, session.*)
+BATCH_FILE = "app.channel"                  # a validate run's input file (batch.*, step.*, item.result)
+BATCH_ID = "app.batch_id"                   # bat-validate-<run>-<hash>: one per input file
 
 WORDS = 'event.action : "item.result"'
 LOOKUPS = 'event.action : "lookup.result"'
@@ -59,7 +61,9 @@ VALIDATE_FINISH = f'{RUN_FINISH} and app.metadataKey1Name : "total"'   # a valid
 SESSIONS = 'event.action : "session.finish"'
 BATCHES = 'event.action : "batch.validate"'
 STEPS_RAN = f'event.action : step.* and {STEP_RAN} : "true"'
-STEPS_SKIPPED = f'event.action : step.* and {STEP_RAN} : "false"'
+# Only the step.* events: an LLM call inside a step has the word's trace.id too, and summing it would count it twice.
+WORD_STEPS = f'event.action : step.* and trace.id : * and {STEP_RAN} : "true"'
+STEPS_SKIPPED =f'event.action : step.* and {STEP_RAN} : "false"'
 LLM = 'event.dataset : "llm"'
 FAILURE = 'event.outcome : "failure"'
 BUSY = 'event.action : "task.busy"'
@@ -171,6 +175,38 @@ def visualizations() -> list[dict]:
           y_title="Warnings"),
         v("pv-busy", "Phonetic · Runs skipped because another was going", "histogram",
           [count(), per_day()], BUSY, "task.busy: exit code 3", y_title="Runs"),
+        # Word journeys (trace.id) and batch files (app.batch_id, app.channel)
+        v("pv-batches", "Phonetic · Batch files processed", "metric", [count(label="Batch files")], BATCHES,
+          "batch.validate: one per input file a validate run finished"),
+        v("pv-batch-table", "Phonetic · Batch files: words, review, time", "table",
+          [metric("max", "event.duration"), metric("sum", BATCH_TOTAL, "4"), metric("sum", BATCH_REVIEW, "5"),
+           terms(BATCH_FILE, "2", "bucket", 20, missing=False), terms(BATCH_ID, "3", "bucket", 20, missing=False)],
+          BATCHES, "One row per batch, slowest first: time, words, and words flagged for review"),
+        v("pv-batch-duration", "Phonetic · Batch time per day by file (max)", "line",
+          [metric("max", "event.duration"), per_day(), terms(BATCH_FILE, "3", "group", 10, missing=False)], BATCHES,
+          y_title="Duration"),
+        v("pv-batch-words", "Phonetic · Words per day by batch file", "histogram",
+          [metric("sum", BATCH_TOTAL), per_day(), terms(BATCH_FILE, "3", "group", 10, missing=False)], BATCHES,
+          y_title="Words"),
+        v("pv-batch-stages", "Phonetic · Time per batch stage (median, p95)", "histogram",
+          [percentiles("event.duration"), terms("event.action", "2", "segment", 10, order_by=P95)],
+          f"{BATCH_ID} : * and not trace.id : * and not {BATCHES}",
+          "Reading the file, writing outputs, ... (the per-word steps are in the panels below)", stacked=False,
+          y_title="Duration"),
+        v("pv-batch-status", "Phonetic · Word results by batch file", "table",
+          [count(), terms(BATCH_FILE, "2", "bucket", 20, missing=False), terms(WORD_STATUS, "3", "bucket", 5),
+           terms(CONFIDENCE, "4", "bucket", 3)], WORDS),
+        v("pv-word-e2e", "Phonetic · Slowest words end to end", "table",
+          [metric("sum", "event.duration"), count("4", "Steps"), terms("trace.id", "2", "bucket", 25, missing=False),
+           terms("app.topic", "3", "bucket", 1, missing=False), terms("app.run_id", "5", "bucket", 5, missing=False)],
+          WORD_STEPS,
+          "Time of a word's steps (trace.id) in each run. Paste the trace.id into the saved search below to follow it"),
+        v("pv-word-e2e-steps", "Phonetic · Word time per day by step", "histogram",
+          [metric("sum", "event.duration"), per_day(), terms("event.action", "3", "group", 10)], WORD_STEPS,
+          "Where the words' end-to-end time goes. Steps are written at DEBUG", y_title="Duration"),
+        v("pv-word-e2e-avg", "Phonetic · Average step time per word, by step", "histogram",
+          [metric("avg", "event.duration"), terms("event.action", "2", "segment", 10)], WORD_STEPS,
+          stacked=False, y_title="Duration"),
     ]
 
 
@@ -191,6 +227,10 @@ def saved_searches() -> list[dict]:
         saved_search("pv-search-errors", "Phonetic · Errors and warnings",
                      f'{FAILURE} or log.level : ("warning" or "error")',
                      ["log.level", "event.action", "error.code", "error.message", "app.topic"]),
+        saved_search("pv-search-batch", "Phonetic · One batch file (edit the app.batch_id)",
+                     f'{BATCH_ID} : "paste-a-bat-id-here"',
+                     ["event.action", "app.topic", "trace.id", "event.duration", "message"],
+                     "Replace the app.batch_id with one from the batch table: the file's read, every word, the writes"),
     ]
 
 
@@ -221,6 +261,16 @@ def dashboards() -> list[dict]:
             (viz, "pv-errors-per-day", 24, 14), (viz, "pv-top-errors", 24, 14),
             (viz, "pv-warnings", 32, 12), (viz, "pv-busy", 16, 12),
             (search, "pv-search-errors", 48, 15),
+            (search, "pv-search-word-journey", 48, 15),
+        ]),
+        dashboard("pv-dashboard-journeys", "Phonetic · Word journeys and batch files",
+                  "Each input file's batch, and each word end to end", [
+            (viz, "pv-batches", 12, 8), (viz, "pv-batch-table", 36, 16),
+            (viz, "pv-batch-duration", 24, 12), (viz, "pv-batch-words", 24, 12),
+            (viz, "pv-batch-stages", 24, 12), (viz, "pv-batch-status", 24, 12),
+            (viz, "pv-word-e2e", 24, 16), (viz, "pv-word-e2e-steps", 24, 16),
+            (viz, "pv-word-e2e-avg", 48, 12),
+            (search, "pv-search-batch", 48, 15),
             (search, "pv-search-word-journey", 48, 15),
         ]),
     ]
