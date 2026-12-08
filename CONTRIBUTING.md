@@ -3,6 +3,9 @@
 Thanks for helping improve Metrics-Nest. The technical detail is in the
 [Development guide](docs/guides/development.md).
 
+By taking part you agree to the [Code of Conduct](CODE_OF_CONDUCT.md) (Contributor Covenant 2.1). Report
+security problems privately as described in [SECURITY.md](SECURITY.md), not in a public issue.
+
 ## Setup
 
 Start the local stack as shown in the [README quick start](README.md#quick-start-local-docker), then run the

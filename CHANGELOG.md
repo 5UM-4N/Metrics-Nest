@@ -8,6 +8,7 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- **Community files:** a pull request template, `SECURITY.md` (how to report a vulnerability privately) and `CODE_OF_CONDUCT.md` (Contributor Covenant 2.1); `CONTRIBUTING.md` links them.
 - GitHub Actions (adapted from Project-Rudra's, for a main-only repo): `build-and-test.yml` rebuilds the Kibana
   objects and fails if the committed NDJSON is stale, runs the tests with a results check and PR comment, and
   checks `setup.ps1` / `compare.ps1` with PSScriptAnalyzer (errors only); `release.yml` tags `main` from a
